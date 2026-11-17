@@ -1,0 +1,93 @@
+{
+ "signature": {
+  "n": 90688,
+  "text": "roberta-base",
+  "image": "google/vit-base-patch16-224-in21k",
+  "max_len": 64,
+  "data": "bdcc251b9d99a2ff096b4fcabfd845692d20e0414014f5cd280a7d55b2a0bded"
+ },
+ "encoders": {
+  "text": {
+   "role": "text",
+   "backend": "roberta",
+   "model_id": "roberta-base",
+   "feature_dim": 768,
+   "n_nan_rows": 0,
+   "feature_sha256": "2f47bd227f690774d1ed7eed18a2b5c7bf6ed504e26abe16a28e3564429e3a18",
+   "data_sha256": "bdcc251b9d99a2ff096b4fcabfd845692d20e0414014f5cd280a7d55b2a0bded",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "extraction_seconds": 1507.2,
+   "architecture": "RoBERTa-base (12 layers, 768-d)",
+   "objective": "masked language modelling (self-supervised)",
+   "pretraining_data": "BookCorpus, English Wikipedia, CC-News, OpenWebText, Stories (~160 GB of text)",
+   "supervised_labels_used": false,
+   "pooling": "masked mean of last hidden state",
+   "preprocessing": {
+    "max_tokens": 64,
+    "truncation": true,
+    "source": "recipe titles from texts/*_titles.csv"
+   },
+   "precision": "fp16 autocast",
+   "device": "cuda:0",
+   "revision": null,
+   "parameters_total": 124645632,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "63f2f12a8870d9163c6a117a6f4ef83e1dfcea252fb977cf610c092aef1d4d78",
+   "weights_sha256_after": "63f2f12a8870d9163c6a117a6f4ef83e1dfcea252fb977cf610c092aef1d4d78",
+   "frozen_verified": true
+  },
+  "image": {
+   "role": "image",
+   "backend": "vit",
+   "model_id": "google/vit-base-patch16-224-in21k",
+   "feature_dim": 768,
+   "n_nan_rows": 0,
+   "feature_sha256": "5ec6c971b467f234f5e4e662e40ce138051c6840a3eaf5ab87afc6539b36e0ee",
+   "data_sha256": "bdcc251b9d99a2ff096b4fcabfd845692d20e0414014f5cd280a7d55b2a0bded",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "extraction_seconds": 1510.2,
+   "architecture": "ViT-B/16, 224x224 input",
+   "objective": "supervised image classification",
+   "pretraining_data": "ImageNet-21k (about 14M images, 21,843 classes)",
+   "supervised_labels_used": true,
+   "pooling": "CLS token of last hidden state",
+   "preprocessing": {
+    "resize": "224x224 bilinear",
+    "normalize_mean": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "normalize_std": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "loader": "torchvision, equivalent to ViTImageProcessor"
+   },
+   "precision": "fp16 autocast",
+   "device": "2 GPU(s), DataParallel",
+   "revision": null,
+   "parameters_total": 86389248,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "8f72d39ff4151c1385e4916cc3ace1c1311f067d45900debd53018d38939481e",
+   "weights_sha256_after": "8f72d39ff4151c1385e4916cc3ace1c1311f067d45900debd53018d38939481e",
+   "frozen_verified": true
+  }
+ },
+ "created_utc": "2026-11-16T20:00:01.286142Z"
+}

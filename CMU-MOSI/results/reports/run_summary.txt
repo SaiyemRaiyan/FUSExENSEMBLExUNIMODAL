@@ -1,0 +1,41 @@
+CMU-MOSI: Fuse vs Ensemble vs Unimodal
+episodes: 80 | seeds: 5 | noise levels: (0.0, 1.0, 2.0, 4.0)
+
+Clean-condition comparison:
+         method   family  MacroF1_mean  MacroF1_std  Acc_mean  mean_delta  ci95_low  ci95_high  p_ttest  p_wilcoxon
+          audio unimodal        0.3560       0.0304    0.3983         NaN       NaN        NaN      NaN         NaN
+          video unimodal        0.3167       0.0433    0.3517         NaN       NaN        NaN      NaN         NaN
+      logit_avg ensemble        0.3589       0.0330    0.4053     -0.0074   -0.0364     0.0216   0.5161      0.8125
+weighted_logits ensemble        0.3493       0.0192    0.3888     -0.0170   -0.0473     0.0133   0.1943      0.3750
+       stacking ensemble        0.3393       0.0315    0.3672     -0.0270   -0.0710     0.0170   0.1636      0.1875
+     concat_mlp   fusion        0.3460       0.0346    0.3918     -0.0203   -0.0601     0.0194   0.2287      0.1875
+     cross_attn   fusion        0.3604       0.0215    0.3922     -0.0059   -0.0220     0.0102   0.3640      0.4375
+
+Family comparison by regime:
+                unimodal_F1  ensemble_F1  fusion_F1  unimodal_wins  ensemble_wins  fusion_wins
+regime                                                                                        
+audio degraded        0.341        0.342      0.338          0.333          0.533        0.133
+both degraded         0.346        0.337      0.338          0.333          0.422        0.244
+clean                 0.330        0.349      0.353          0.200          0.400        0.400
+video degraded        0.348        0.344      0.348          0.333          0.267        0.400
+ALL episodes          0.344        0.340      0.341          0.325          0.412        0.262
+
+Decision quality (LOCO):
+scheme                            rule  mean_F1  mean_regret  family_acc
+  LOCO                          Oracle   0.3692       0.0000      0.9000
+  LOCO         Predicted gain ridge-S3   0.3471       0.0222      0.3875
+  LOCO            Predicted gain rf-S0   0.3466       0.0227      0.4000
+  LOCO         Predicted gain ridge-S4   0.3463       0.0229      0.3625
+  LOCO            Predicted gain rf-S1   0.3456       0.0236      0.4000
+  LOCO         Predicted gain ridge-S5   0.3455       0.0237      0.3500
+  LOCO Acc-gap rule (gap<0.05 -> fuse)   0.3452       0.0240      0.2500
+  LOCO            Predicted gain rf-S4   0.3450       0.0242      0.3375
+  LOCO         Predicted gain ridge-S0   0.3450       0.0242      0.3375
+  LOCO            Predicted gain rf-S2   0.3448       0.0244      0.3375
+  LOCO         Predicted gain ridge-S1   0.3448       0.0244      0.3375
+  LOCO            Predicted gain rf-S5   0.3446       0.0246      0.3375
+  LOCO         Predicted gain ridge-S2   0.3444       0.0249      0.3375
+  LOCO                 Always unimodal   0.3443       0.0249      0.3250
+  LOCO      Always fusion (concat_mlp)   0.3442       0.0250      0.2625
+  LOCO            Predicted gain rf-S3   0.3442       0.0251      0.3125
+  LOCO     Always ensemble (logit_avg)   0.3414       0.0278      0.4125
