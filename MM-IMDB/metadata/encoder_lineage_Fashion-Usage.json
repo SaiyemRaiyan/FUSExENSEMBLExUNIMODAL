@@ -1,0 +1,186 @@
+{
+ "bge-large-en-v1.5": {
+  "role": "text",
+  "key": "bge-large-en-v1.5",
+  "model_id": "BAAI/bge-large-en-v1.5",
+  "kind": "hf_cls",
+  "feature_dim": 1024,
+  "n_nan_rows": 0,
+  "feature_sha256": "c14d03745d456639e062a6f97094b68a2867336004929a68d2dc3b7e6e6df9d2",
+  "data_sha256": "638c0cc8970fd69eb1eb0a884ccf6792ace06122b321e43004e8b7c18d554fd1",
+  "fine_tuned_on_mmimdb": false,
+  "uses_mmimdb_labels": false,
+  "revision": null,
+  "parameters_total": 335141888,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "2541c614e3ad1fab5aaf530e13c72c66cd07ce129d76d8c2230bf08f79d34755",
+  "weights_sha256_after": "2541c614e3ad1fab5aaf530e13c72c66cd07ce129d76d8c2230bf08f79d34755",
+  "frozen_verified": true,
+  "sec_per_sample": 0.0009637146294116974,
+  "precision": "fp16 autocast",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "BERT-large (24 layers, 1024-d)",
+  "objective": "RetroMAE pretraining + contrastive text-pair fine-tuning",
+  "pretraining_data": "large-scale web/text-pair corpora (C-MTP)",
+  "supervised_labels_used": true,
+  "mmimdb_contamination_risk": "possible (web text pairs; no MM-IMDb genre labels documented)",
+  "pooling": "CLS",
+  "preprocessing": {
+   "max_tokens": 512,
+   "chunks": null,
+   "lowercase_tokens": true,
+   "source": "plot token ids decoded with metadata.npy vocabulary"
+  },
+  "device": "cuda:0"
+ },
+ "clip-L14-text": {
+  "role": "text",
+  "key": "clip-L14-text",
+  "model_id": "openai/clip-vit-large-patch14",
+  "kind": "clip_text",
+  "feature_dim": 768,
+  "n_nan_rows": 0,
+  "feature_sha256": "1c489a2baab9e478fe75292a1038e3d523a155125662e31e3ec6ab3c7e562d54",
+  "data_sha256": "638c0cc8970fd69eb1eb0a884ccf6792ace06122b321e43004e8b7c18d554fd1",
+  "fine_tuned_on_mmimdb": false,
+  "uses_mmimdb_labels": false,
+  "revision": null,
+  "parameters_total": 123650304,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "e5514f489eb098554fec88c895502a9261a79f9fc526c3e20c8092c55addc4be",
+  "weights_sha256_after": "e5514f489eb098554fec88c895502a9261a79f9fc526c3e20c8092c55addc4be",
+  "frozen_verified": true,
+  "sec_per_sample": 0.00029894551634788514,
+  "precision": "fp16 autocast",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "CLIP ViT-L/14 (vision 304M, text 123M)",
+  "objective": "image-text contrastive (InfoNCE)",
+  "pretraining_data": "WIT-400M web image-text pairs",
+  "supervised_labels_used": false,
+  "mmimdb_contamination_risk": "possible (web pairs may contain IMDb posters and plot snippets)",
+  "pooling": "projected EOS embedding, mean over 75-token chunks",
+  "preprocessing": {
+   "max_tokens": 77,
+   "chunks": 4,
+   "lowercase_tokens": true,
+   "source": "plot token ids decoded with metadata.npy vocabulary"
+  },
+  "device": "cuda:0"
+ },
+ "siglip-so400m": {
+  "role": "image",
+  "key": "siglip-so400m",
+  "model_id": "google/siglip-so400m-patch14-384",
+  "kind": "siglip_image",
+  "feature_dim": 1152,
+  "n_nan_rows": 0,
+  "feature_sha256": "b51c448ba806d6348a5603b65ed5707827f4cb7320610c1d5cabf865fd948c78",
+  "data_sha256": "638c0cc8970fd69eb1eb0a884ccf6792ace06122b321e43004e8b7c18d554fd1",
+  "fine_tuned_on_mmimdb": false,
+  "uses_mmimdb_labels": false,
+  "revision": null,
+  "parameters_total": 428225600,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "e420fdafd11095bac0665d3cb71e555336310cc773ba4df855d285a0b72dfdd1",
+  "weights_sha256_after": "e420fdafd11095bac0665d3cb71e555336310cc773ba4df855d285a0b72dfdd1",
+  "frozen_verified": true,
+  "sec_per_sample": 0.062131857812404635,
+  "precision": "fp16 autocast",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "SigLIP So400m/14, 384 px",
+  "objective": "image-text sigmoid contrastive",
+  "pretraining_data": "WebLI (~10B web image-text pairs)",
+  "supervised_labels_used": false,
+  "mmimdb_contamination_risk": "possible (web pairs may contain IMDb posters)",
+  "pooling": "attention-pooling head",
+  "preprocessing": {
+   "do_resize": true,
+   "size": {
+    "height": 384,
+    "width": 384
+   },
+   "crop_size": null,
+   "do_center_crop": null,
+   "image_mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "image_std": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "device": "cuda:1"
+ },
+ "clip-L14-image": {
+  "role": "image",
+  "key": "clip-L14-image",
+  "model_id": "openai/clip-vit-large-patch14",
+  "kind": "clip_image",
+  "feature_dim": 1024,
+  "n_nan_rows": 0,
+  "feature_sha256": "25f25194a594d411ff7d893b5564942509997a611b0d53ca39cf5fbbeab9fe52",
+  "data_sha256": "638c0cc8970fd69eb1eb0a884ccf6792ace06122b321e43004e8b7c18d554fd1",
+  "fine_tuned_on_mmimdb": false,
+  "uses_mmimdb_labels": false,
+  "revision": null,
+  "parameters_total": 303966208,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "fcff77a06269dde495309acfb122f5987368ef4598a78a2c120c20e056e00f4e",
+  "weights_sha256_after": "fcff77a06269dde495309acfb122f5987368ef4598a78a2c120c20e056e00f4e",
+  "frozen_verified": true,
+  "sec_per_sample": 0.013128296226263046,
+  "precision": "fp16 autocast",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "CLIP ViT-L/14 (vision 304M, text 123M)",
+  "objective": "image-text contrastive (InfoNCE)",
+  "pretraining_data": "WIT-400M web image-text pairs",
+  "supervised_labels_used": false,
+  "mmimdb_contamination_risk": "possible (web pairs may contain IMDb posters and plot snippets)",
+  "pooling": "pooled (post-LN CLS, pre-projection)",
+  "preprocessing": {
+   "do_resize": true,
+   "size": {
+    "shortest_edge": 224
+   },
+   "crop_size": {
+    "height": 224,
+    "width": 224
+   },
+   "do_center_crop": true,
+   "image_mean": [
+    0.48145466,
+    0.4578275,
+    0.40821073
+   ],
+   "image_std": [
+    0.26862954,
+    0.26130258,
+    0.27577711
+   ]
+  },
+  "device": "cuda:1"
+ }
+}

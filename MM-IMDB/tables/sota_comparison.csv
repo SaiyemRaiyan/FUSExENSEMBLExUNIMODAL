@@ -1,0 +1,16 @@
+model,encoders,setting,micro_f1,macro_f1,weighted_f1,samples_f1,source,split
+"GMU (Arevalo et al., ICLR-W 2017)",VGG-16 + word2vec,frozen,0.63,0.541,0.617,0.63,analysis docx [17],official
+"CCA (MultiBench, Liang et al. 2021)",MultiBench features,frozen,0.593,0.502,,,analysis docx/pdf [18],official
+RefNet (MultiBench 2021),MultiBench features,frozen,0.592,0.502,,,analysis docx/pdf [18],official
+LRTF (MultiBench 2021),MultiBench features,frozen,0.592,0.492,,,analysis docx/pdf [18],official
+Unimodal text (MultiBench 2021),MultiBench features,frozen,0.586,0.456,,,analysis pdf [1],official
+Unimodal image (MultiBench 2021),MultiBench features,frozen,0.401,0.253,,,analysis pdf [1],official
+"InfMasking, CLIP backbone, linear probe (2025)",CLIP,frozen (linear probe),,0.5593,,,arXiv:2509.25270 (verify),official
+MMBT (Kiela et al. 2019),BERT-base + ResNet-152,fine-tuned,0.668,0.616,,,arXiv:1909.02950 (verify),official
+OURS v2 final frozen system: gmu (5-seed ensemble),bge-large-en-v1.5 + clip-L14-text + siglip-so400m + clip-L14-image,frozen (heads only),0.7197554375062644,0.6775398111839142,0.7192259297228285,0.7199303440483685,this notebook,official
+OURS v2 text (mean of seeds),bge-large-en-v1.5 + clip-L14-text,frozen (heads only),0.6680315470160635,0.608758820744811,0.668111087392146,0.664808277318861,this notebook,official
+OURS v2 image (mean of seeds),siglip-so400m + clip-L14-image,frozen (heads only),0.614237673736671,0.5456842086429867,0.6191549343980988,0.6085672253767187,this notebook,official
+OURS v2 concat_mlp (mean of seeds),bge-large-en-v1.5 + clip-L14-text + siglip-so400m + clip-L14-image,frozen (heads only),0.7028311472250642,0.6588663443867874,0.7052152943346522,0.7007668108386518,this notebook,official
+OURS v2 gmu (mean of seeds),bge-large-en-v1.5 + clip-L14-text + siglip-so400m + clip-L14-image,frozen (heads only),0.7073143432280053,0.6648148178417894,0.708305140672185,0.7073289803347532,this notebook,official
+"OURS v1 encoders, best method (stacking)",RoBERTa-base + ViT-B/16-in21k,frozen (heads only),0.6546890357518633,0.593234135951305,,,this notebook,official
+OURS CLIP zero-shot poster+plot,CLIP-L/14,training-free,0.35497424172691777,0.2631453813419866,0.41203708869645195,0.35031785550053607,this notebook,official

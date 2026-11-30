@@ -1,0 +1,244 @@
+CMU-MOSI (audio + video): Fuse vs Ensemble vs Unimodal
+episodes: 80 | seeds: 5 | noise levels: (0.0, 1.0, 2.0, 4.0)
+
+Clean-condition comparison:
+         method   family  MacroF1_mean  MacroF1_std  Acc_mean  UAR_mean  AUROC_mean  mean_delta  ci95_low  ci95_high  p_ttest  p_wilcoxon
+          audio unimodal        0.8855       0.0179    0.8880    0.8854      0.9497         NaN       NaN        NaN      NaN         NaN
+          video unimodal        0.5653       0.0425    0.5692    0.5689      0.6005         NaN       NaN        NaN      NaN         NaN
+      logit_avg ensemble        0.8855       0.0108    0.8880    0.8854      0.9449      0.0000   -0.0156     0.0157   0.9957      1.0000
+weighted_logits ensemble        0.8892       0.0161    0.8917    0.8892      0.9497      0.0038   -0.0050     0.0125   0.3013      0.5000
+       stacking ensemble        0.8859       0.0164    0.8882    0.8860      0.9483      0.0004   -0.0058     0.0066   0.8641      0.8125
+     concat_mlp   fusion        0.8766       0.0167    0.8795    0.8760      0.9409     -0.0089   -0.0205     0.0027   0.1012      0.0625
+     cross_attn   fusion        0.8763       0.0135    0.8795    0.8748      0.9388     -0.0092   -0.0172    -0.0012   0.0329      0.1250
+    attn_fusion   fusion        0.8754       0.0177    0.8777    0.8760      0.9476     -0.0101   -0.0280     0.0079   0.1935      0.3125
+
+All metrics (clean):
+         method   family       MacroF1      Accuracy           UAR    WeightedF1         AUROC           ECE
+          audio unimodal 0.885 ± 0.018 0.888 ± 0.019 0.885 ± 0.018 0.888 ± 0.019 0.950 ± 0.010 0.041 ± 0.019
+          video unimodal 0.565 ± 0.042 0.569 ± 0.044 0.569 ± 0.040 0.571 ± 0.043 0.601 ± 0.041 0.094 ± 0.051
+      logit_avg ensemble 0.886 ± 0.011 0.888 ± 0.013 0.885 ± 0.010 0.888 ± 0.013 0.945 ± 0.012 0.063 ± 0.039
+weighted_logits ensemble 0.889 ± 0.016 0.892 ± 0.017 0.889 ± 0.016 0.892 ± 0.017 0.950 ± 0.010 0.039 ± 0.018
+       stacking ensemble 0.886 ± 0.016 0.888 ± 0.018 0.886 ± 0.016 0.888 ± 0.018 0.948 ± 0.011 0.028 ± 0.010
+     concat_mlp   fusion 0.877 ± 0.017 0.879 ± 0.018 0.876 ± 0.016 0.879 ± 0.018 0.941 ± 0.016 0.045 ± 0.014
+     cross_attn   fusion 0.876 ± 0.014 0.880 ± 0.014 0.875 ± 0.013 0.879 ± 0.014 0.939 ± 0.014 0.041 ± 0.023
+    attn_fusion   fusion 0.875 ± 0.018 0.878 ± 0.020 0.876 ± 0.018 0.878 ± 0.020 0.948 ± 0.012 0.071 ± 0.026
+
+Family comparison by regime:
+                unimodal_F1  ensemble_F1  fusion_F1  unimodal_wins  ensemble_wins  fusion_wins
+regime                                                                                        
+audio degraded        0.704        0.713      0.706          0.200          0.533        0.267
+both degraded         0.703        0.692      0.690          0.467          0.200        0.333
+clean                 0.885        0.887      0.876          0.400          0.600        0.000
+video degraded        0.885        0.876      0.865          0.600          0.200        0.200
+ALL episodes          0.749        0.743      0.738          0.438          0.288        0.275
+
+Decision quality (LOCO):
+scheme                            rule  mean_F1  mean_regret  family_acc
+  LOCO                          Oracle   0.7634       0.0000      0.7500
+  LOCO         Predicted gain ridge-S3   0.7518       0.0116      0.4375
+  LOCO         Predicted gain ridge-S1   0.7514       0.0120      0.4375
+  LOCO            Predicted gain rf-S2   0.7513       0.0121      0.4875
+  LOCO         Predicted gain ridge-S4   0.7513       0.0121      0.4500
+  LOCO Acc-gap rule (gap<0.05 -> fuse)   0.7512       0.0122      0.5000
+  LOCO            Predicted gain rf-S5   0.7510       0.0124      0.4375
+  LOCO            Predicted gain rf-S1   0.7510       0.0124      0.4750
+  LOCO         Predicted gain ridge-S5   0.7510       0.0124      0.4125
+  LOCO         Predicted gain ridge-S2   0.7508       0.0126      0.4250
+  LOCO            Predicted gain rf-S4   0.7508       0.0126      0.4625
+  LOCO            Predicted gain rf-S0   0.7502       0.0132      0.4375
+  LOCO            Predicted gain rf-S3   0.7495       0.0139      0.4250
+  LOCO         Predicted gain ridge-S0   0.7494       0.0140      0.4250
+  LOCO                 Always unimodal   0.7488       0.0146      0.4375
+  LOCO      Always fusion (concat_mlp)   0.7320       0.0314      0.2750
+  LOCO     Always ensemble (logit_avg)   0.7281       0.0353      0.2875
+
+Efficiency (performance vs speed):
+         method   family  MacroF1  MacroF1_sd  head_params  head_train_s  head_infer_ms  encoder_ms_per_clip  total_ms_per_clip  total_params_M  pareto
+          audio unimodal   0.8855      0.0179        58242        0.7645         0.0011               1077.0          1077.0011       2549.5056    True
+          video unimodal   0.5653      0.0425        32130        0.4682         0.0010                732.0           732.0010        513.4527    True
+      logit_avg ensemble   0.8855      0.0108        90372        1.2328         0.0021               1077.0          1077.0021       3062.9583   False
+weighted_logits ensemble   0.8892      0.0161        90372        1.2691         0.0021               1077.0          1077.0021       3062.9583    True
+       stacking ensemble   0.8859      0.0164        90377        1.2381         0.0021               1077.0          1077.0021       3062.9583   False
+     concat_mlp   fusion   0.8766      0.0167        89986        0.6138         0.0012               1077.0          1077.0012       3062.9579   False
+     cross_attn   fusion   0.8763      0.0135       213506        1.5208         0.0048               1077.0          1077.0048       3063.0814   False
+    attn_fusion   fusion   0.8754      0.0177        90243        1.3752         0.0015               1077.0          1077.0015       3062.9582   False
+
+Frozen design SHA-256: 0d132bb5dcdcb41e9aacaf952f440a2e50e3cb31c5d4c504c6e618e9dfb985d7 (unchanged after the run: True; fallback used: False)
+
+Hypothesis verdicts (frozen criteria):
+      hypothesis                                                                                      frozen_criterion                                        observed       verdict
+        H1 (RQ1)                                       S0 beats mean-gain baseline: MAE gain >= 5% and Spearman >= 0.2                   MAE gain +7.8%, Spearman 0.09 NOT SUPPORTED
+        H2 (RQ2)                                                     S3 beats S0: MAE gain >= 5% and Wilcoxon p < 0.05                          MAE gain +4.3%, p=0.55 NOT SUPPORTED
+        H3 (RQ3)                                                     S4 beats S3: MAE gain >= 5% and Wilcoxon p < 0.05                        MAE gain +6.0%, p=0.0187     SUPPORTED
+        H4 (RQ4)                                                 predicted-gain selector top-1 >= best constant + 0.05                                  0.287 vs 0.287 NOT SUPPORTED
+        H5 (RQ5)                                         predicted-gain decisions have regret <= best baseline - 0.002                                0.0116 vs 0.0122 NOT SUPPORTED
+       H6 (LODO) S3 beats S0 on the unseen dataset (pooled over both directions): MAE gain >= 5% and Wilcoxon p < 0.05                   MAE gain -2247.6%, p=9.57e-51 NOT SUPPORTED
+       H7 (LODO)     ridge-S3 decisions have regret <= best training-chosen constant - 0.002 (mean of both directions)                                0.0176 vs 0.0185 NOT SUPPORTED
+H0 (descriptive)                                 fusion/ensemble beats the best unimodal model beyond the ROPE (clean) 0/6 methods beneficial, 0 harmful, 1 equivalent NOT SUPPORTED
+
+Encoder lineage (frozen encoders):
+         role                view     blocks                                   model revision  dim                                                                                                       pretraining_data                                                          objective  labels_used_in_pretraining  sentiment_labels_used                                                                                                                                                                                        overlap_CMU_MOSI                                                                    overlap_CREMA_D  fine_tuned_on_target  trainable_params  params_M  sec_per_clip_modality  fallback_used  frozen_verified
+audio_prosody            acoustic    prosody                                 prosody     None   33                                                                                                                   none                                             none (fixed transform)                       False                  False                                                                                                                                                                                                      no                                                                                 no                 False                 0       0.0                  1.077          False             True
+    audio_ssl            acoustic        ssl                   microsoft/wavlm-large     None 2048                                   Libri-Light 60k h, GigaSpeech 10k h (audiobooks, podcasts, YouTube), VoxPopuli 24k h             masked speech denoising + prediction (self-supervised)                       False                  False                                                                                                                     cannot be excluded: GigaSpeech contains YouTube audio; no sentiment labels are used                                                          not in the listed corpora                 False                 0     315.5                  1.077          False             True
+    audio_asr            acoustic        asr                 openai/whisper-large-v3     None 2560                                          1M h weakly labelled + 4M h pseudo-labelled web audio (sources not disclosed)                 weakly supervised speech recognition / translation                        True                  False                                                                                                  cannot be excluded: undisclosed web audio (MOSI is YouTube); supervision is transcripts, not sentiment cannot be excluded: undisclosed web audio; supervision is transcripts, not emotion                 False                 0    1543.5                  1.077          False             True
+    audio_lex lexical-from-speech        lex                    intfloat/e5-large-v2     None 1024 CCPairs web text pairs (Reddit, StackExchange, Wikipedia, papers, news, Common Crawl); fine-tuned on MS-MARCO, NQ, NLI contrastive text-pair pre-training, then retrieval/NLI fine-tuning                        True                  False                                                                                                            MOSI transcripts are not a listed source; web text may share vocabulary; no sentiment labels                                      no (CREMA-D uses 12 fixed scripted sentences)                 False                 0     335.1                  1.077          False             True
+   audio_sent lexical-from-speech sent+sentp siebert/sentiment-roberta-large-english     None 1027             RoBERTa pre-training corpus, then 15 English sentiment datasets (reviews, tweets, ...; see the model card)                         supervised binary sentiment classification                        True                   True SENTIMENT-SUPERVISED ENCODER. CMU-MOSI is not among the datasets recorded here, but this must be verified on the model card before submission; the generic-encoder-only result is reported in 2.7 / 6.6                                                  no (CREMA-D is not a text corpus)                 False                 0     355.4                  1.077          False             True
+   video_clip              visual   clip+aff           openai/clip-vit-large-patch14     None 2328                                                                          400M web image-text pairs (WIT, not released)                                 contrastive image-text pretraining                       False                  False                                                                                                                                    cannot be excluded for web video frames/thumbnails; no affect labels                        unlikely; cannot be excluded (web images); no affect labels                 False                 0     427.6                  0.732          False             True
+    video_fer              visual        fer             trpakov/vit-face-expression     None 1557                                                               ImageNet-21k, then FER2013 (as stated on the model card)   ImageNet-21k ViT fine-tuned for facial-expression classification                        True                  False                                                                                                        no: FER2013 is a separate corpus of web-searched face images; its expression labels are external                                               no: FER2013 does not contain CREMA-D                 False                 0      85.8                  0.732          False             True
+
+ROPE analysis (clean condition):
+regime          method   family  n_seeds  mean_delta  P_below_ROPE  P_in_ROPE  P_above_ROPE              verdict
+ clean       logit_avg ensemble        5       0.000         0.075      0.849         0.076         inconclusive
+ clean weighted_logits ensemble        5       0.004         0.006      0.934         0.060         inconclusive
+ clean        stacking ensemble        5       0.000         0.005      0.989         0.006 equivalent (in ROPE)
+ clean      concat_mlp   fusion        5      -0.009         0.400      0.595         0.005         inconclusive
+ clean      cross_attn   fusion        5      -0.009         0.395      0.603         0.001         inconclusive
+ clean     attn_fusion   fusion        5      -0.010         0.505      0.477         0.018         inconclusive
+
+Linear probe per block:
+                           feature_set  dim     C  val_acc2  val_macroF1  test_acc2  test_macroF1  test_weightedF1
+                  audio block: prosody   33 0.100    0.5395       0.5154     0.5466        0.5432           0.5492
+                      audio block: ssl  128 0.010    0.6233       0.6206     0.6885        0.6779           0.6869
+                      audio block: asr  128 0.030    0.6744       0.6675     0.6977        0.6897           0.6974
+                      audio block: lex  128 0.003    0.9070       0.9035     0.8718        0.8678           0.8713
+                     audio block: sent   32 0.003    0.8977       0.8963     0.8748        0.8687           0.8731
+                    audio block: sentp    3 0.003    0.8791       0.8758     0.8702        0.8654           0.8693
+                     video block: clip  128 1.000    0.5395       0.5277     0.5191        0.5171           0.5219
+                      video block: aff   24 0.300    0.6186       0.5939     0.5863        0.5693           0.5825
+                      video block: fer   96 0.300    0.6233       0.6111     0.5313        0.5210           0.5318
+       ACOUSTIC view (prosody+ssl+asr)  289 0.003    0.6558       0.6494     0.7130        0.7028           0.7113
+LEXICAL-from-ASR view (lex+sent+sentp)  163 0.100    0.9116       0.9091     0.8733        0.8681           0.8721
+   LEXICAL, generic encoder only (lex)  128 0.003    0.9070       0.9035     0.8718        0.8678           0.8713
+            AUDIO = acoustic + lexical  452 0.003    0.9070       0.9047     0.8870        0.8822           0.8859
+                    VIDEO (all blocks)  248 0.300    0.6372       0.6137     0.5435        0.5317           0.5432
+          AUDIO + VIDEO (concatenated)  700 0.010    0.9023       0.8992     0.8687        0.8629           0.8672
+
+Three-view decomposition:
+                                                         Acc2         MacroF1         WeightedF1           AUROC        
+                                                         mean     std    mean     std       mean     std    mean     std
+kind        view                                                                                                        
+single view video                                      0.5706  0.0465  0.5649  0.0427     0.5689  0.0505  0.6072  0.0498
+combination acoustic + video (logit avg)               0.6514  0.0443  0.6455  0.0389     0.6511  0.0441  0.7233  0.0492
+            acoustic + video (early concat)            0.6652  0.0334  0.6594  0.0316     0.6651  0.0339  0.7338  0.0271
+single view acoustic                                   0.6695  0.0155  0.6642  0.0179     0.6703  0.0148  0.7394  0.0142
+            lexical (ORACLE transcript, upper bound)   0.8532  0.0108  0.8497  0.0083     0.8531  0.0109  0.9238  0.0101
+combination acoustic + lexical + video (early concat)  0.8749  0.0164  0.8721  0.0132     0.8747  0.0164  0.9361  0.0153
+            acoustic + lexical + video (logit avg)     0.8780  0.0194  0.8754  0.0181     0.8780  0.0194  0.9407  0.0098
+            lexical (ASR) + video (logit avg)          0.8804  0.0193  0.8782  0.0178     0.8804  0.0196  0.9454  0.0147
+single view lexical (ASR, generic encoder only)        0.8813  0.0194  0.8787  0.0188     0.8812  0.0197  0.9442  0.0135
+combination lexical (ASR) + video (early concat)       0.8830  0.0206  0.8806  0.0188     0.8829  0.0206  0.9398  0.0155
+single view audio = acoustic + lexical                 0.8836  0.0121  0.8810  0.0104     0.8836  0.0121  0.9478  0.0103
+            lexical (ASR)                              0.8961  0.0153  0.8941  0.0137     0.8962  0.0154  0.9573  0.0106
+
+Speaker-independent CV:
+         method   family          Acc2       MacroF1    WeightedF1         AUROC  pooled_Acc2  pooled_MacroF1
+          audio unimodal 0.883 ± 0.030 0.880 ± 0.029 0.883 ± 0.030 0.946 ± 0.026     0.883389        0.883365
+          video unimodal 0.534 ± 0.074 0.521 ± 0.073 0.526 ± 0.080 0.554 ± 0.090     0.533555        0.533341
+      logit_avg ensemble 0.865 ± 0.039 0.861 ± 0.038 0.864 ± 0.038 0.937 ± 0.031     0.864826        0.864817
+weighted_logits ensemble 0.882 ± 0.031 0.879 ± 0.030 0.882 ± 0.031 0.946 ± 0.025     0.882437        0.882416
+       stacking ensemble 0.882 ± 0.032 0.879 ± 0.033 0.882 ± 0.033 0.946 ± 0.024     0.881961        0.881938
+     concat_mlp   fusion 0.868 ± 0.026 0.865 ± 0.024 0.867 ± 0.026 0.939 ± 0.019     0.867682        0.867657
+     cross_attn   fusion 0.874 ± 0.018 0.871 ± 0.017 0.874 ± 0.018 0.937 ± 0.019     0.873870        0.873809
+    attn_fusion   fusion 0.881 ± 0.029 0.878 ± 0.028 0.881 ± 0.029 0.945 ± 0.021     0.881009        0.880992
+
+Frozen vs fine-tuned:
+                             setting          method   family   Acc2  Acc2_sd  MacroF1  WeightedF1  AUROC   delta              verdict
+    frozen (standard split, 5 seeds)           audio unimodal 0.8760   0.0062   0.8705      0.8746 0.9482     NaN                  NaN
+    frozen (standard split, 5 seeds)           video unimodal 0.5282   0.0197   0.5178      0.5285 0.5342     NaN                  NaN
+    frozen (standard split, 5 seeds)       logit_avg ensemble 0.8434   0.0266   0.8356      0.8411 0.9155 -0.0350              harmful
+    frozen (standard split, 5 seeds) weighted_logits ensemble 0.8748   0.0082   0.8690      0.8733 0.9482 -0.0015 equivalent (in ROPE)
+    frozen (standard split, 5 seeds)        stacking ensemble 0.8687   0.0069   0.8621      0.8667 0.9479 -0.0085         inconclusive
+    frozen (standard split, 5 seeds)      concat_mlp   fusion 0.8547   0.0074   0.8473      0.8525 0.9372 -0.0232              harmful
+    frozen (standard split, 5 seeds)      cross_attn   fusion 0.8553   0.0200   0.8486      0.8534 0.9309 -0.0220         inconclusive
+    frozen (standard split, 5 seeds)     attn_fusion   fusion 0.8635   0.0044   0.8573      0.8619 0.9465 -0.0132         inconclusive
+fine-tuned (standard split, 3 seeds)           audio unimodal 0.8753   0.0089   0.8719      0.8751 0.9234     NaN                  NaN
+fine-tuned (standard split, 3 seeds)           video unimodal 0.4880   0.0479   0.4875      0.4896 0.4991     NaN                  NaN
+fine-tuned (standard split, 3 seeds)       logit_avg ensemble 0.8158   0.0669   0.8120      0.8158 0.8770 -0.0598         inconclusive
+fine-tuned (standard split, 3 seeds) weighted_logits ensemble 0.8753   0.0089   0.8719      0.8751 0.9227  0.0000 equivalent (in ROPE)
+fine-tuned (standard split, 3 seeds)        stacking ensemble 0.8718   0.0125   0.8672      0.8710 0.9245 -0.0047         inconclusive
+fine-tuned (standard split, 3 seeds)      concat_mlp   fusion 0.8244   0.0275   0.8219      0.8252 0.8866 -0.0500              harmful
+fine-tuned (standard split, 3 seeds)      cross_attn   fusion 0.8728   0.0177   0.8696      0.8727 0.9041 -0.0023         inconclusive
+fine-tuned (standard split, 3 seeds)     attn_fusion   fusion 0.8641   0.0107   0.8611      0.8642 0.9109 -0.0108         inconclusive
+                             setting  gpu_minutes  trainable_encoder_params_M                                                                         note
+    frozen (standard split, 5 seeds)        37.74                         0.0    one forward pass per clip through frozen encoders; heads train in seconds
+fine-tuned (standard split, 3 seeds)        42.68                       363.5 frozen extraction (for ASR transcripts) + fine-tuning of 2 encoders per seed
+
+Performance target check:
+                                                setting                 method  Acc2_mean  Acc2_sd  MacroF1  WeightedF1  target   met
+frozen, random speaker-disjoint splits (5 seeds, clean)                  audio     0.8880   0.0186   0.8855      0.8879     0.8  True
+frozen, random speaker-disjoint splits (5 seeds, clean)                  video     0.5692   0.0436   0.5653      0.5709     0.8 False
+frozen, random speaker-disjoint splits (5 seeds, clean) weighted_logits (best)     0.8917   0.0166   0.8892      0.8916     0.8  True
+                       frozen, standard split (5 seeds)           audio (best)     0.8760   0.0062   0.8705      0.8746     0.8  True
+                       frozen, standard split (5 seeds)                  video     0.5282   0.0197   0.5178      0.5285     0.8 False
+                 frozen, speaker-independent 10-fold CV           audio (best)     0.8834   0.0297   0.8804      0.8832     0.8  True
+                 frozen, speaker-independent 10-fold CV                  video     0.5338   0.0741   0.5211      0.5262     0.8 False
+                   fine-tuned, standard split (3 seeds)           audio (best)     0.8753   0.0089   0.8719      0.8751     0.8  True
+                   fine-tuned, standard split (3 seeds)                  video     0.4880   0.0479   0.4875      0.4896     0.8 False
+
+LODO summary:
+ heldout    model feat_set    MAE  Spearman  Kendall  SignAcc
+CMU-MOSI baseline     Mean 0.0210    0.0000   0.0000   0.5917
+CMU-MOSI       rf       S0 0.0229    0.2302   0.1492   0.6250
+CMU-MOSI       rf       S1 0.0232    0.1692   0.1128   0.6063
+CMU-MOSI       rf       S2 0.0242    0.1709   0.1154   0.6375
+CMU-MOSI       rf       S3 0.0234    0.1088   0.0739   0.6229
+CMU-MOSI       rf       S4 0.0252    0.0646   0.0456   0.6396
+CMU-MOSI       rf       S5 0.0251    0.0658   0.0457   0.6375
+CMU-MOSI    ridge       S0 0.0378    0.2141   0.1423   0.6250
+CMU-MOSI    ridge       S1 0.0450    0.0796   0.0521   0.6479
+CMU-MOSI    ridge       S2 0.0325    0.0495   0.0298   0.6771
+CMU-MOSI    ridge       S3 0.0323    0.1276   0.0833   0.6667
+CMU-MOSI    ridge       S4 0.0324    0.0484   0.0310   0.7354
+CMU-MOSI    ridge       S5 0.0377   -0.0236  -0.0207   0.6708
+ CREMA-D baseline     Mean 0.0256    0.0000   0.0000   0.6083
+ CREMA-D       rf       S0 0.0219    0.5084   0.3439   0.6229
+ CREMA-D       rf       S1 0.0244    0.0032   0.0011   0.5771
+ CREMA-D       rf       S2 0.0242    0.1242   0.0886   0.5604
+ CREMA-D       rf       S3 0.0241   -0.0134  -0.0050   0.5771
+ CREMA-D       rf       S4 0.0276   -0.2564  -0.1779   0.5312
+ CREMA-D       rf       S5 0.0281   -0.3116  -0.2179   0.5396
+ CREMA-D    ridge       S0 0.1074    0.2814   0.1949   0.6063
+ CREMA-D    ridge       S1 0.0935    0.0595   0.0416   0.4958
+ CREMA-D    ridge       S2 3.0161    0.2720   0.1950   0.4938
+ CREMA-D    ridge       S3 3.3771    0.2610   0.1870   0.5125
+ CREMA-D    ridge       S4 2.2158    0.2847   0.2045   0.5229
+ CREMA-D    ridge       S5 1.3972    0.2849   0.2040   0.5229
+
+LODO decisions:
+ heldout                                       rule  mean_F1  mean_regret  oracle_match
+CMU-MOSI                                     Oracle   0.7634       0.0000        1.0000
+CMU-MOSI                       Predicted gain rf-S1   0.7527       0.0107        0.2500
+CMU-MOSI                       Predicted gain rf-S0   0.7523       0.0111        0.2375
+CMU-MOSI            Acc-gap rule (gap<0.05 -> fuse)   0.7512       0.0122        0.2500
+CMU-MOSI Best constant (chosen on training dataset)   0.7504       0.0130        0.1500
+CMU-MOSI                       Predicted gain rf-S3   0.7494       0.0140        0.1750
+CMU-MOSI                       Predicted gain rf-S2   0.7488       0.0146        0.1750
+CMU-MOSI                    Predicted gain ridge-S0   0.7488       0.0146        0.1375
+CMU-MOSI                            Always unimodal   0.7488       0.0146        0.2250
+CMU-MOSI                    Predicted gain ridge-S2   0.7485       0.0149        0.1750
+CMU-MOSI                       Predicted gain rf-S4   0.7484       0.0150        0.1500
+CMU-MOSI                    Predicted gain ridge-S1   0.7483       0.0151        0.1375
+CMU-MOSI                       Predicted gain rf-S5   0.7476       0.0158        0.1625
+CMU-MOSI                    Predicted gain ridge-S3   0.7475       0.0159        0.1625
+CMU-MOSI                    Predicted gain ridge-S4   0.7448       0.0186        0.2000
+CMU-MOSI                 Always fusion (concat_mlp)   0.7320       0.0314        0.1125
+CMU-MOSI                Always ensemble (logit_avg)   0.7281       0.0353        0.0750
+CMU-MOSI                    Predicted gain ridge-S5   0.7278       0.0356        0.0875
+ CREMA-D                                     Oracle   0.8713       0.0000        1.0000
+ CREMA-D                       Predicted gain rf-S0   0.8587       0.0126        0.1625
+ CREMA-D                    Predicted gain ridge-S0   0.8572       0.0141        0.1375
+ CREMA-D                       Predicted gain rf-S1   0.8555       0.0158        0.1625
+ CREMA-D                    Predicted gain ridge-S1   0.8536       0.0177        0.1125
+ CREMA-D            Acc-gap rule (gap<0.05 -> fuse)   0.8531       0.0182        0.1125
+ CREMA-D                    Predicted gain ridge-S3   0.8521       0.0192        0.1125
+ CREMA-D                    Predicted gain ridge-S2   0.8516       0.0197        0.1125
+ CREMA-D                    Predicted gain ridge-S4   0.8515       0.0198        0.1125
+ CREMA-D                    Predicted gain ridge-S5   0.8515       0.0198        0.1125
+ CREMA-D                            Always unimodal   0.8473       0.0240        0.1000
+ CREMA-D Best constant (chosen on training dataset)   0.8473       0.0240        0.1000
+ CREMA-D                       Predicted gain rf-S3   0.8469       0.0244        0.1875
+ CREMA-D                       Predicted gain rf-S2   0.8443       0.0270        0.1500
+ CREMA-D                Always ensemble (logit_avg)   0.8421       0.0292        0.1625
+ CREMA-D                 Always fusion (concat_mlp)   0.8419       0.0294        0.1250
+ CREMA-D                       Predicted gain rf-S4   0.8378       0.0335        0.0750
+ CREMA-D                       Predicted gain rf-S5   0.8378       0.0335        0.1000

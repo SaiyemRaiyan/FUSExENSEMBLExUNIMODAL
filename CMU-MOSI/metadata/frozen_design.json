@@ -1,0 +1,419 @@
+{
+ "sha256": "0d132bb5dcdcb41e9aacaf952f440a2e50e3cb31c5d4c504c6e618e9dfb985d7",
+ "created_utc": "2026-11-29T22:32:32.556596Z",
+ "design": {
+  "design_version": "cmu-mosi-frozen-v3",
+  "amendments": [
+   "v1 -> v2, recorded before any v2 result: v1 (wav2vec2-base + ViT-B/16 in21k, mean/std pooling, one face box per clip) gave chance-level unimodal heads (audio 0.356 / video 0.317 macro-F1), so the encoders, pooling and per-split PCA were replaced following the literature synthesis (WavLM-large, Whisper encoder, CLIP ViT-L/14, FER ViT; attention fusion added). Hypotheses, thresholds, ROPE, imbalance method and predictor settings are unchanged from the UPMC-Food101 / MM-IMDb designs.",
+   "v2 -> v3, made AFTER the v2 results were seen (v2: audio 0.467 / video 0.369 macro-F1 on 3 classes; ridge Acc-2 0.68 audio, 0.54 video; no fusion method beyond the ROPE). Reason: published CMU-MOSI audio-video-only results stay near 65-70% Acc-2 and sentiment in MOSI is carried mainly by the words spoken. Changes: (a) the audio modality adds a lexical-from-speech view (frozen Whisper-large-v3 ASR -> frozen E5-large-v2 and, flagged, SiEBERT text encoders); no ground-truth transcript is used as model input; (b) Whisper-medium -> Whisper-large-v3 encoder; CLIP affect-prompt similarities added to video; (c) per-block standardisation + PCA instead of one PCA per modality; (d) primary task 3-class -> binary sentiment (negative < 0 < positive, zero-labelled segments excluded; standard CMU-MOSI Acc-2); CREMA-D valence made binary to match (neutral excluded). Hypotheses H1-H7, thresholds, ROPE, imbalance method, heads, episode grid and predictor settings are unchanged. A fine-tuning comparison (section 17) and a speaker-independent 10-fold CV (section 14.1) are added as descriptive analyses, not as new hypotheses."
+  ],
+  "task": {
+   "dataset": "CMU-MOSI",
+   "modalities": {
+    "a": "audio (speech: acoustic + lexical-from-ASR)",
+    "v": "video (face)"
+   },
+   "labels": "binary sentiment from the continuous score: negative (< 0) vs positive (> 0); score == 0 excluded",
+   "secondary_labels": "3-class (|score| <= 0.5 neutral), Acc-5, Acc-7, MAE, Pearson r (section 6.5)",
+   "primary_metric": "macro-F1 over the 2 classes (accuracy = Acc-2 is reported next to it)",
+   "gain": "delta = F1(method) - max(F1 audio, F1 video), measured on the test split",
+   "performance_target": "Acc-2 >= 0.8 on the standard test split (a reporting target, not a hypothesis)"
+  },
+  "hypotheses": {
+   "H1 (RQ1)": "The accuracy-gap features (S0) predict the fusion gain better than a mean-gain baseline (held-out LOCO).",
+   "H2 (RQ2)": "Adding error-dependence features (S3 vs S0) reduces held-out MAE of the gain prediction.",
+   "H3 (RQ3)": "Adding confidence-based error identification (S4 vs S3) reduces held-out MAE further.",
+   "H4 (RQ4)": "Predicted gains select the best fusion method more often than the best constant choice.",
+   "H5 (RQ5)": "Decisions from predicted gains have lower regret than accuracy-based rules and constant choices.",
+   "H6 (LODO)": "Error-dependence features (S3) predict the gain on an unseen dataset better than S0 (pooled LODO MAE, ridge).",
+   "H7 (LODO)": "On an unseen dataset, ridge-S3 decisions have lower regret than the best constant option chosen on the training dataset."
+  },
+  "thresholds": {
+   "rope_halfwidth": 0.01,
+   "rope_decision_prob": 0.95,
+   "benefit_eps": 0.01,
+   "cost_ensemble": 0.005,
+   "cost_fusion": 0.01,
+   "alpha": 0.05,
+   "min_rel_mae_gain": 0.05,
+   "min_spearman": 0.2,
+   "min_selector_gain": 0.05,
+   "min_regret_gain": 0.002,
+   "decision_rule_for_class": "argmax of the predicted class probabilities"
+  },
+  "rope": {
+   "definition": "|delta| <= rope_halfwidth is practically equivalent",
+   "posterior": "Student-t posterior of the mean gain over seeds (non-informative prior)",
+   "decision": "beneficial / harmful / equivalent if posterior mass >= rope_decision_prob, else inconclusive"
+  },
+  "imbalance": {
+   "method": "class-weighted cross-entropy, w_c = N / (C * n_c)",
+   "enabled": true,
+   "fit_on": "training split only",
+   "evaluation": "macro-F1 (every class counts equally)",
+   "stacking": "logistic regression with balanced class weights on validation logits",
+   "resampling": "none"
+  },
+  "predictor_settings": {
+   "models": [
+    "ridge",
+    "rf"
+   ],
+   "baseline": "training-mean gain",
+   "ridge_alphas": [
+    0.01,
+    0.022758459260747887,
+    0.05179474679231213,
+    0.11787686347935872,
+    0.2682695795279726,
+    0.6105402296585329,
+    1.3894954943731375,
+    3.1622776601683795,
+    7.196856730011521,
+    16.378937069540648,
+    37.27593720314942,
+    84.83428982440725,
+    193.06977288832496,
+    439.3970560760795,
+    1000.0
+   ],
+   "rf": {
+    "n_estimators": 100,
+    "min_samples_leaf": 3,
+    "random_state": 0,
+    "n_jobs": 1
+   },
+   "feature_sets": {
+    "S0": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min"
+    ],
+    "S1": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio"
+    ],
+    "S2": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn"
+    ],
+    "S3": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom"
+    ],
+    "S4": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a"
+    ],
+    "S5": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a",
+     "ece_a",
+     "ece_v",
+     "brier_a",
+     "brier_v",
+     "overconf_a",
+     "overconf_v"
+    ]
+   },
+   "validation_schemes": {
+    "LOCO": "leave one modality-quality condition out",
+    "LOSO": "leave one split-seed out",
+    "LODO": "leave one dataset out (CMU-MOSI <-> CREMA-D, both directions)"
+   },
+   "scaling_and_tuning": "inside the training groups only",
+   "metrics": [
+    "MAE",
+    "Spearman",
+    "Kendall",
+    "SignAcc"
+   ]
+  },
+  "decision_rule": {
+   "options": [
+    "unimodal (validation-best)",
+    "ensemble",
+    "fusion"
+   ],
+   "choice": "argmax of predicted gain minus family cost; unimodal if none is positive",
+   "regret": "best achievable test macro-F1 minus chosen option"
+  },
+  "methods": {
+   "all": [
+    "audio",
+    "video",
+    "logit_avg",
+    "weighted_logits",
+    "stacking",
+    "concat_mlp",
+    "cross_attn",
+    "attn_fusion"
+   ],
+   "family": {
+    "logit_avg": "ensemble",
+    "weighted_logits": "ensemble",
+    "stacking": "ensemble",
+    "concat_mlp": "fusion",
+    "cross_attn": "fusion",
+    "attn_fusion": "fusion"
+   }
+  },
+  "episodes": {
+   "seeds": 5,
+   "noise_levels": [
+    0.0,
+    1.0,
+    2.0,
+    4.0
+   ],
+   "test_frac": 0.2,
+   "val_frac": 0.2,
+   "split": "speaker(video)-disjoint random split per seed; the standard split is used only in TEST 1/2 and section 17",
+   "cv": "speaker-independent GroupKFold, k = 10 (section 14.1, descriptive)"
+  },
+  "training": {
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch": 32,
+   "max_epochs": 30,
+   "patience": 5,
+   "hidden": 128,
+   "optimizer": "AdamW",
+   "early_stopping": "validation macro-F1"
+  },
+  "feature_pipeline": {
+   "audio_preprocessing": {
+    "sr": 16000,
+    "mono": true,
+    "trim_db": 30,
+    "rms_dbfs": -23.0,
+    "max_s": 30
+   },
+   "audio_blocks": {
+    "prosody": "33 statistics of log-F0 (YIN), log-energy, spectral centroid/roll-off/flatness, ZCR, voicing ratio, duration",
+    "ssl": "microsoft/wavlm-large hidden layers (7, 18) averaged, mean+std over time",
+    "asr": "openai/whisper-large-v3 encoder, upper-half layers averaged, mean+std over speech frames only",
+    "transcript": "openai/whisper-large-v3 greedy decoding, language=en, max 128 tokens",
+    "lex": "intfloat/e5-large-v2 mean-pooled, L2-normalised embedding of the ASR transcript ('query: ' prefix)",
+    "sent": "siebert/sentiment-roberta-large-english <s> embedding of the ASR transcript (sentiment-supervised encoder, flagged)",
+    "sentp": "SiEBERT logits (2) and positive probability of the ASR transcript"
+   },
+   "acoustic_blocks": [
+    "prosody",
+    "ssl",
+    "asr",
+    "mfcc"
+   ],
+   "lexical_blocks": [
+    "lex",
+    "sent",
+    "sentp"
+   ],
+   "video_preprocessing": {
+    "n_frames": 16,
+    "face": "OpenCV Haar per frame, nearest-detection fill, centre-crop fallback",
+    "face_margin": 1.4,
+    "crop": "224x224 RGB"
+   },
+   "video_blocks": {
+    "clip": "openai/clip-vit-large-patch14 image embeddings (L2-normalised), mean+std+mean|diff| over frames",
+    "aff": "cosine similarity of every frame to 8 CLIP affect prompts, mean+std+max",
+    "prompts": [
+     "a photo of a smiling happy person",
+     "a photo of a person laughing",
+     "a photo of a person with a pleased expression",
+     "a photo of a person with a neutral face",
+     "a photo of a frowning person",
+     "a photo of a sad person",
+     "a photo of an angry person",
+     "a photo of a disgusted person"
+    ],
+    "fer": "trpakov/vit-face-expression CLS mean+std, 7 expression probabilities mean+std+max"
+   },
+   "per_split_reduction": "per block: standardise (train stats) -> clip +/-5 -> PCA (BLOCK_PCA components, whitened, train split only; 0 = none) -> clip +/-5; blocks concatenated in a fixed order -> optional Gaussian degradation of the whole modality",
+   "block_pca": {
+    "prosody": 0,
+    "ssl": 128,
+    "asr": 128,
+    "lex": 128,
+    "sent": 32,
+    "sentp": 0,
+    "mfcc": 128,
+    "clip": 128,
+    "aff": 0,
+    "fer": 96,
+    "hog": 128,
+    "ft_lex": 128,
+    "ft_ac": 128,
+    "ft_vid": 128
+   },
+   "fallbacks": {
+    "audio": [
+     "facebook/wav2vec2-base",
+     "MFCC + log-mel statistics"
+    ],
+    "asr": [
+     "openai/whisper-medium"
+    ],
+    "text": [
+     "sentence-transformers/all-mpnet-base-v2"
+    ],
+    "video": [
+     "google/vit-base-patch16-224-in21k",
+     "HOG"
+    ]
+   }
+  },
+  "frozen_encoders": {
+   "policy": "pretrained, never fine-tuned in sections 2-16; requires_grad=False, eval mode; SHA-256 weight fingerprints verified before/after extraction and identical across datasets",
+   "audio": [
+    "microsoft/wavlm-large",
+    "openai/whisper-large-v3"
+   ],
+   "text_from_speech": [
+    "intfloat/e5-large-v2",
+    "siebert/sentiment-roberta-large-english"
+   ],
+   "video": [
+    "openai/clip-vit-large-patch14",
+    "trpakov/vit-face-expression"
+   ],
+   "ground_truth_transcripts": "never a model input; used only for the oracle-text upper bound (6.6) and the ASR word-error rate (2.3)"
+  },
+  "lodo": {
+   "enabled": true,
+   "external_dataset": "CREMA-D",
+   "kaggle_input": "orvile/crema-d-emotional-multimodal-dataset",
+   "label_map": {
+    "ANG": 0,
+    "DIS": 0,
+    "FEA": 0,
+    "SAD": 0,
+    "HAP": 1
+   },
+   "sample": "stratified, up to 600 clips per valence class (negative split evenly over ANG/DIS/FEA/SAD), seed 0",
+   "groups": "actor-disjoint splits",
+   "same_pipeline": "same frozen encoders (fingerprints compared), same heads, same episode grid",
+   "scheme": "two-dataset LODO: fit the gain predictor on one dataset's episodes, predict the other's, both directions"
+  },
+  "fine_tuning": {
+   "enabled": true,
+   "split": "standard CMU-MOSI train/valid/test",
+   "seeds": 3,
+   "encoders": "fresh copies of the same pretrained checkpoints as the frozen pipeline (run after LODO)",
+   "text": {
+    "model": "intfloat/e5-large-v2",
+    "input": "ASR transcript",
+    "epochs": 8,
+    "lr": 1e-05,
+    "batch": 16,
+    "unfrozen": "all"
+   },
+   "acoustic": {
+    "model": "microsoft/wavlm-large",
+    "unfrozen": "top 8 transformer layers + layer weights + head",
+    "epochs": 4,
+    "lr": 2e-05,
+    "batch": 8,
+    "max_s": 8
+   },
+   "video": {
+    "model": "trpakov/vit-face-expression",
+    "unfrozen": "top 4 ViT blocks + head",
+    "frames": 8,
+    "epochs": 4,
+    "lr": 3e-05,
+    "batch": 8
+   },
+   "early_stopping": "validation macro-F1, patience 2",
+   "loss": "class-weighted cross-entropy",
+   "fusion": "the same 8 methods are run on the fine-tuned embeddings (audio = [text, acoustic], video = face)"
+  }
+ }
+}

@@ -1,0 +1,160 @@
+MM-IMDb v2: Fuse vs Ensemble vs Unimodal
+split: official | episodes: 80 | seeds: 5 | noise levels: (0.0, 1.0, 2.0, 4.0)
+selected encoders: text=['bge-large-en-v1.5', 'clip-L14-text'] image=['siglip-so400m', 'clip-L14-image']
+
+Encoder probe (validation selection):
+modality           encoder  dim  val_macro_f1  val_mAP  test_macro_f1  ridge_lambda  ms_per_sample  params_M  probe_s  selected
+   image     siglip-so400m 1152        0.5570   0.5664         0.5394         1.000        62.7806  428.2256   0.8890      True
+   image    clip-L14-image 1024        0.5314   0.5404         0.5125         1.000        13.4157  303.9662   0.9356      True
+   image     vit-B16-in21k  768        0.3495   0.3155         0.3302         1.000         4.0359   86.3892   0.4812     False
+    text bge-large-en-v1.5 1024        0.5959   0.6143         0.5865         1.000         7.2934  335.1419   0.8909      True
+    text     clip-L14-text  768        0.5925   0.5940         0.5817         0.100         2.7052  123.6503   0.4762      True
+    text all-mpnet-base-v2  768        0.5864   0.5763         0.5681         0.001         3.7471  109.4865   0.5274     False
+    text      roberta-base  768        0.5665   0.5658         0.5576         0.100         2.7152  124.6456   0.6743     False
+
+Benchmark (all metrics):
+         method   family  val_macro_f1  macro_f1  micro_f1  weighted_f1  samples_f1  mAP_macro  roc_auc_macro  hamming_acc  subset_acc  macro_bal_acc    ece  macro_f1_sd  micro_f1_sd
+           text unimodal        0.6281    0.6088    0.6680       0.6681      0.6648     0.6414         0.9235       0.9218      0.1579         0.7895 0.0962       0.0028       0.0015
+          image unimodal        0.5755    0.5457    0.6142       0.6192      0.6086     0.5617         0.8882       0.9065      0.1125         0.7519 0.1052       0.0017       0.0022
+      logit_avg ensemble        0.6826    0.6531    0.7002       0.7027      0.6968     0.7008         0.9404       0.9315      0.2002         0.8126 0.0837       0.0022       0.0011
+weighted_logits ensemble        0.6861    0.6570    0.7030       0.7046      0.7007     0.7043         0.9416       0.9312      0.1993         0.8182 0.0841       0.0033       0.0009
+       stacking ensemble        0.6841    0.6648    0.7058       0.7080      0.7030     0.7078         0.9424       0.9322      0.2030         0.8247 0.1218       0.0024       0.0012
+     concat_mlp   fusion        0.6844    0.6589    0.7028       0.7052      0.7008     0.7023         0.9396       0.9320      0.2063         0.8159 0.0676       0.0021       0.0014
+            gmu   fusion        0.6931    0.6648    0.7073       0.7083      0.7073     0.7100         0.9389       0.9339      0.2241         0.8148 0.0417       0.0042       0.0033
+     cross_attn   fusion        0.6710    0.6468    0.6939       0.6963      0.6945     0.6830         0.9339       0.9290      0.1984         0.8136 0.0915       0.0044       0.0048
+
+Final system: gmu (5-seed ensemble)
+{"macro_f1": 0.6775, "micro_f1": 0.7198, "weighted_f1": 0.7192, "samples_f1": 0.7199, "mAP_macro": 0.727, "mAP_micro": 0.7823, "roc_auc_macro": 0.9446, "hamming_acc": 0.9376, "subset_acc": 0.2436, "macro_bal_acc": 0.8197, "ece": 0.0361}
+Macro-F1 CI: (0.6690870042175747, 0.6851548741525182)
+
+Comparison with published results:
+                                             model                                                           encoders               setting  micro_f1  macro_f1  weighted_f1  samples_f1                    source    split
+                 GMU (Arevalo et al., ICLR-W 2017)                                                  VGG-16 + word2vec                frozen    0.6300    0.5410       0.6170      0.6300        analysis docx [17] official
+               CCA (MultiBench, Liang et al. 2021)                                                MultiBench features                frozen    0.5930    0.5020          NaN         NaN    analysis docx/pdf [18] official
+                          RefNet (MultiBench 2021)                                                MultiBench features                frozen    0.5920    0.5020          NaN         NaN    analysis docx/pdf [18] official
+                            LRTF (MultiBench 2021)                                                MultiBench features                frozen    0.5920    0.4920          NaN         NaN    analysis docx/pdf [18] official
+                   Unimodal text (MultiBench 2021)                                                MultiBench features                frozen    0.5860    0.4560          NaN         NaN          analysis pdf [1] official
+                  Unimodal image (MultiBench 2021)                                                MultiBench features                frozen    0.4010    0.2530          NaN         NaN          analysis pdf [1] official
+    InfMasking, CLIP backbone, linear probe (2025)                                                               CLIP frozen (linear probe)       NaN    0.5593          NaN         NaN arXiv:2509.25270 (verify) official
+                          MMBT (Kiela et al. 2019)                                             BERT-base + ResNet-152            fine-tuned    0.6680    0.6160          NaN         NaN arXiv:1909.02950 (verify) official
+OURS v2 final frozen system: gmu (5-seed ensemble) bge-large-en-v1.5 + clip-L14-text + siglip-so400m + clip-L14-image   frozen (heads only)    0.7198    0.6775       0.7192      0.7199             this notebook official
+                      OURS v2 text (mean of seeds)                                  bge-large-en-v1.5 + clip-L14-text   frozen (heads only)    0.6680    0.6088       0.6681      0.6648             this notebook official
+                     OURS v2 image (mean of seeds)                                     siglip-so400m + clip-L14-image   frozen (heads only)    0.6142    0.5457       0.6192      0.6086             this notebook official
+                OURS v2 concat_mlp (mean of seeds) bge-large-en-v1.5 + clip-L14-text + siglip-so400m + clip-L14-image   frozen (heads only)    0.7028    0.6589       0.7052      0.7008             this notebook official
+                       OURS v2 gmu (mean of seeds) bge-large-en-v1.5 + clip-L14-text + siglip-so400m + clip-L14-image   frozen (heads only)    0.7073    0.6648       0.7083      0.7073             this notebook official
+          OURS v1 encoders, best method (stacking)                                      RoBERTa-base + ViT-B/16-in21k   frozen (heads only)    0.6547    0.5932          NaN         NaN             this notebook official
+                   OURS CLIP zero-shot poster+plot                                                          CLIP-L/14         training-free    0.3550    0.2631       0.4120      0.3503             this notebook official
+
+Clean-condition comparison:
+         method   family  MacroF1_mean  MacroF1_std  MicroF1_mean  mean_delta  ci95_low  ci95_high  p_ttest  p_wilcoxon
+           text unimodal        0.6088       0.0028        0.6680         NaN       NaN        NaN      NaN         NaN
+          image unimodal        0.5457       0.0017        0.6142         NaN       NaN        NaN      NaN         NaN
+      logit_avg ensemble        0.6531       0.0022        0.7002      0.0444    0.0386     0.0501   0.0000      0.0625
+weighted_logits ensemble        0.6570       0.0033        0.7030      0.0483    0.0430     0.0535   0.0000      0.0625
+       stacking ensemble        0.6648       0.0024        0.7058      0.0560    0.0538     0.0582   0.0000      0.0625
+     concat_mlp   fusion        0.6589       0.0021        0.7028      0.0501    0.0472     0.0530   0.0000      0.0625
+            gmu   fusion        0.6648       0.0042        0.7073      0.0561    0.0533     0.0588   0.0000      0.0625
+     cross_attn   fusion        0.6468       0.0044        0.6939      0.0381    0.0312     0.0450   0.0001      0.0625
+
+Family comparison by regime:
+                unimodal_F1  ensemble_F1  fusion_F1  unimodal_wins  ensemble_wins  fusion_wins
+regime                                                                                        
+both degraded         0.528        0.574      0.559            0.0          1.000        0.000
+clean                 0.609        0.658      0.657            0.0          0.800        0.200
+image degraded        0.609        0.635      0.622            0.0          1.000        0.000
+text degraded         0.560        0.619      0.605            0.0          1.000        0.000
+ALL episodes          0.554        0.599      0.586            0.0          0.988        0.012
+
+Decision quality (LOCO):
+scheme                            rule  mean_F1  mean_regret  family_acc
+  LOCO                          Oracle   0.6041       0.0000      0.9125
+  LOCO         Predicted gain ridge-S4   0.6038       0.0003      0.9875
+  LOCO            Predicted gain rf-S1   0.6037       0.0004      0.9875
+  LOCO         Predicted gain ridge-S2   0.6037       0.0004      0.9875
+  LOCO         Predicted gain ridge-S5   0.6036       0.0004      0.9875
+  LOCO            Predicted gain rf-S5   0.6036       0.0004      0.9750
+  LOCO         Predicted gain ridge-S3   0.6036       0.0004      0.9875
+  LOCO            Predicted gain rf-S2   0.6036       0.0005      0.9750
+  LOCO            Predicted gain rf-S3   0.6036       0.0005      0.9625
+  LOCO            Predicted gain rf-S4   0.6035       0.0005      0.9625
+  LOCO            Predicted gain rf-S0   0.6035       0.0005      0.9625
+  LOCO         Predicted gain ridge-S0   0.6029       0.0012      0.9250
+  LOCO         Predicted gain ridge-S1   0.6027       0.0013      0.9375
+  LOCO     Always ensemble (logit_avg)   0.5938       0.0103      0.9875
+  LOCO      Always fusion (concat_mlp)   0.5890       0.0150      0.0125
+  LOCO Acc-gap rule (gap<0.05 -> fuse)   0.5840       0.0201      0.0125
+  LOCO                 Always unimodal   0.5540       0.0500      0.0000
+
+Frozen vs fine-tuned:
+                                frozen  fine-tuned  difference
+text                            0.6088      0.6296      0.0209
+image                           0.5457      0.5629      0.0172
+logit_avg                       0.6531      0.6775      0.0244
+weighted_logits                 0.6570      0.6781      0.0210
+stacking                        0.6648      0.6812      0.0164
+concat_mlp                      0.6589      0.6729      0.0140
+gmu                             0.6648      0.6762      0.0114
+cross_attn                      0.6468      0.6676      0.0208
+Δ best fusion vs best unimodal  0.0561      0.0516         NaN
+diag: acc_gap                   0.0334      0.0361      0.0027
+diag: double_fault              0.0356      0.0322     -0.0034
+diag: oracle_headroom           0.0361      0.0355     -0.0006
+diag: err_q                     0.8508      0.8527      0.0019
+diag: pid_syn                   0.0728      0.0723     -0.0006
+
+LODO:
+   model feat_set    MAE  Spearman  Kendall  SignAcc  L1_MAE  L1_Spearman
+baseline     Mean 0.0304   -0.5187  -0.4019   0.5908  0.0218      -0.3835
+      rf       S0 0.0351    0.2456   0.1874   0.5499  0.0321      -0.2887
+      rf       S1 0.0355    0.2560   0.1982   0.5543  0.0318      -0.3052
+      rf       S2 0.0289    0.3858   0.2812   0.6466  0.0253      -0.1296
+      rf       S3 0.0257    0.4376   0.3041   0.7240  0.0223      -0.2070
+      rf       S4 0.0247    0.4574   0.3185   0.7336  0.0206      -0.1383
+      rf       S5 0.0235    0.5052   0.3600   0.7426  0.0192       0.0122
+   ridge       S0 0.0404    0.3240   0.2455   0.5722  0.0383      -0.1035
+   ridge       S1 0.0396    0.3219   0.2437   0.5677  0.0373      -0.1426
+   ridge       S2 0.0279    0.5143   0.3656   0.6897  0.0252       0.0617
+   ridge       S3 0.0838    0.0965   0.0995   0.4464  0.0896      -0.3565
+   ridge       S4 0.0495    0.1516   0.1330   0.5387  0.0494      -0.3513
+   ridge       S5 0.0517    0.0521   0.0541   0.4911  0.0485      -0.4574
+
+Transfer MM-IMDb -> TMDB:
+    method  transfer_macro_f1  transfer_micro_f1  transfer_mAP  in_domain_macro_f1  in_domain_micro_f1  transfer_gap
+      text             0.6344             0.6640        0.6732              0.6356              0.6615       -0.0012
+     image             0.6136             0.6631        0.6597              0.6521              0.7018       -0.0384
+concat_mlp             0.6685             0.7045        0.7403              0.7188              0.7405       -0.0503
+       gmu             0.6821             0.7066        0.7415              0.7072              0.7452       -0.0251
+ logit_avg             0.6836             0.7124        0.7368              0.7068              0.7373       -0.0232
+
+Frozen design SHA-256: bae56adbd30f814cc7cf4c70210975380b1b3e5a859e5ce844b80a1af1fd7f3f (unchanged after the run: True)
+
+Hypothesis verdicts (frozen criteria):
+      hypothesis                                                                            frozen_criterion                                        observed       verdict
+        H1 (RQ1)                             S0 beats mean-gain baseline: MAE gain >= 5% and Spearman >= 0.2                  MAE gain +72.7%, Spearman 0.96     SUPPORTED
+        H2 (RQ2)                                           S3 beats S0: MAE gain >= 5% and Wilcoxon p < 0.05                       MAE gain +8.8%, p=0.00075     SUPPORTED
+        H3 (RQ3)                                           S4 beats S3: MAE gain >= 5% and Wilcoxon p < 0.05                      MAE gain -8.0%, p=3.33e-08 NOT SUPPORTED
+        H4 (RQ4)                                       predicted-gain selector top-1 >= best constant + 0.05                                  0.812 vs 0.812 NOT SUPPORTED
+        H5 (RQ5)                               predicted-gain decisions have regret <= best baseline - 0.002                                0.0003 vs 0.0103     SUPPORTED
+  H6 (RQ2, LODO)                                     LODO: S3 beats S0, MAE gain >= 5% and Wilcoxon p < 0.05       MAE gain -107.7%, p=1.91e-198, datasets=4 NOT SUPPORTED
+  H7 (benchmark) final frozen Macro-F1 > best published frozen (0.559) + ROPE and CI lower bound > published                       0.6775 (CI 0.6691-0.6852)     SUPPORTED
+ H8 (ablation c)                         fine-tuned best (val-selected) differs from frozen best beyond ROPE              Δ = +0.0132, verdict: inconclusive NOT SUPPORTED
+H0 (descriptive)                       fusion/ensemble beats the best unimodal model beyond the ROPE (clean) 6/6 methods beneficial, 0 harmful, 0 equivalent     SUPPORTED
+
+Encoder lineage (frozen encoders):
+ role           encoder                                   model revision  dim  params_M                                                              pretraining_data                                                objective  labels_used_in_pretraining                                              contamination_risk  fine_tuned_on_mmimdb  trainable_params  frozen_verified  ms_per_sample  nan_rows
+ text      roberta-base                            roberta-base     None  768     124.6        BookCorpus, English Wikipedia, CC-News, OpenWebText, Stories (~160 GB)              masked language modelling (self-supervised)                       False                         low (generic web text; no genre labels)                 False                 0             True           2.72         0
+ text all-mpnet-base-v2 sentence-transformers/all-mpnet-base-v2     None  768     109.5 ~1B sentence pairs (Reddit, S2ORC, WikiAnswers, StackExchange, MS MARCO, ...)                       contrastive sentence-pair training                       False                      possible (web text pairs; no genre labels)                 False                 0             True           3.75         0
+ text bge-large-en-v1.5                  BAAI/bge-large-en-v1.5     None 1024     335.1                                     large-scale web/text-pair corpora (C-MTP) RetroMAE pretraining + contrastive text-pair fine-tuning                        True   possible (web text pairs; no MM-IMDb genre labels documented)                 False                 0             True           7.29         0
+ text     clip-L14-text           openai/clip-vit-large-patch14     None  768     123.7                                                 WIT-400M web image-text pairs                         image-text contrastive (InfoNCE)                       False possible (web pairs may contain IMDb posters and plot snippets)                 False                 0             True           2.71         0
+image     vit-B16-in21k       google/vit-base-patch16-224-in21k     None  768      86.4                               ImageNet-21k (about 14M images, 21,843 classes)                          supervised image classification                        True               low (photo classes, no posters with genre labels)                 False                 0             True           4.04         0
+image    clip-L14-image           openai/clip-vit-large-patch14     None 1024     304.0                                                 WIT-400M web image-text pairs                         image-text contrastive (InfoNCE)                       False possible (web pairs may contain IMDb posters and plot snippets)                 False                 0             True          13.42         0
+image     siglip-so400m        google/siglip-so400m-patch14-384     None 1152     428.2                                             WebLI (~10B web image-text pairs)                           image-text sigmoid contrastive                       False                   possible (web pairs may contain IMDb posters)                 False                 0             True          62.78         0
+
+ROPE analysis (clean condition):
+regime          method   family  n_seeds  mean_delta  P_below_ROPE  P_in_ROPE  P_above_ROPE    verdict
+ clean       logit_avg ensemble        5       0.044           0.0        0.0           1.0 beneficial
+ clean weighted_logits ensemble        5       0.048           0.0        0.0           1.0 beneficial
+ clean        stacking ensemble        5       0.056           0.0        0.0           1.0 beneficial
+ clean      concat_mlp   fusion        5       0.050           0.0        0.0           1.0 beneficial
+ clean             gmu   fusion        5       0.056           0.0        0.0           1.0 beneficial
+ clean      cross_attn   fusion        5       0.038           0.0        0.0           1.0 beneficial

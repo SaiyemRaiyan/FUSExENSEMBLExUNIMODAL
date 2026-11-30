@@ -1,0 +1,468 @@
+{
+ "sha256": "bae56adbd30f814cc7cf4c70210975380b1b3e5a859e5ce844b80a1af1fd7f3f",
+ "created_utc": "2026-11-30T09:11:29.684758Z",
+ "design": {
+  "design_version": "mmimdb-frozen-v2",
+  "task": {
+   "dataset": "MM-IMDb",
+   "modalities": {
+    "a": "text (plot)",
+    "v": "image (poster)"
+   },
+   "labels": "23 genres, multi-label",
+   "primary_metric": "macro-F1 over genres",
+   "gain": "delta = F1(method) - max(F1 text, F1 image), measured on the test split",
+   "secondary_metrics": [
+    "micro-F1",
+    "weighted-F1",
+    "samples-F1",
+    "mAP (macro)",
+    "ROC-AUC (macro)",
+    "Hamming accuracy",
+    "subset accuracy",
+    "macro balanced accuracy",
+    "ECE"
+   ]
+  },
+  "hypotheses": {
+   "H1 (RQ1)": "The accuracy-gap features (S0) predict the fusion gain better than a mean-gain baseline (held-out LOCO).",
+   "H2 (RQ2)": "Adding error-dependence features (S3 vs S0) reduces held-out MAE of the gain prediction.",
+   "H3 (RQ3)": "Adding confidence-based error identification (S4 vs S3) reduces held-out MAE further.",
+   "H4 (RQ4)": "Predicted gains select the best fusion method more often than the best constant choice.",
+   "H5 (RQ5)": "Decisions from predicted gains have lower regret than accuracy-based rules and constant choices.",
+   "H6 (RQ2, LODO)": "Across datasets (leave-one-dataset-out), S3 predicts the gain with lower MAE than S0.",
+   "H7 (benchmark)": "The best frozen-encoder system (selected on validation) exceeds the best published frozen-feature Macro-F1 on the official split by more than the ROPE.",
+   "H8 (ablation c)": "Fine-tuning the selected encoders changes the best test Macro-F1 by more than the ROPE relative to the frozen pipeline."
+  },
+  "thresholds": {
+   "rope_halfwidth": 0.01,
+   "rope_decision_prob": 0.95,
+   "benefit_eps": 0.01,
+   "cost_ensemble": 0.005,
+   "cost_fusion": 0.01,
+   "alpha": 0.05,
+   "min_rel_mae_gain": 0.05,
+   "min_spearman": 0.2,
+   "min_selector_gain": 0.05,
+   "min_regret_gain": 0.002,
+   "decision_threshold_grid": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+   ],
+   "threshold_mode": "per_label",
+   "min_pos_per_label": 10,
+   "decision_threshold_rule": "per genre, the grid threshold maximising validation F1; genres with < min_pos validation positives use the single global threshold maximising validation macro-F1",
+   "bootstrap": 1000,
+   "dup_cosine": 0.95
+  },
+  "rope": {
+   "definition": "|delta| <= rope_halfwidth is practically equivalent",
+   "posterior": "Student-t posterior of the mean gain over seeds (non-informative prior)",
+   "decision": "beneficial / harmful / equivalent if posterior mass >= rope_decision_prob, else inconclusive"
+  },
+  "imbalance": {
+   "method": "BCE with pos_weight = min(neg/pos, cap) per genre (multi-class: CE with capped inverse-frequency weights)",
+   "cap": 10.0,
+   "fit_on": "training split only",
+   "evaluation": "macro-F1 (every genre counts equally)",
+   "resampling": "none"
+  },
+  "encoders": {
+   "text_bank": {
+    "roberta-base": {
+     "id": "roberta-base",
+     "kind": "hf_mean",
+     "max_len": 256
+    },
+    "all-mpnet-base-v2": {
+     "id": "sentence-transformers/all-mpnet-base-v2",
+     "kind": "hf_mean",
+     "max_len": 384,
+     "normalize": true
+    },
+    "bge-large-en-v1.5": {
+     "id": "BAAI/bge-large-en-v1.5",
+     "kind": "hf_cls",
+     "max_len": 512,
+     "normalize": true
+    },
+    "clip-L14-text": {
+     "id": "openai/clip-vit-large-patch14",
+     "kind": "clip_text",
+     "max_len": 77,
+     "chunks": 4
+    }
+   },
+   "image_bank": {
+    "vit-B16-in21k": {
+     "id": "google/vit-base-patch16-224-in21k",
+     "kind": "vit_cls"
+    },
+    "clip-L14-image": {
+     "id": "openai/clip-vit-large-patch14",
+     "kind": "clip_image"
+    },
+    "siglip-so400m": {
+     "id": "google/siglip-so400m-patch14-384",
+     "kind": "siglip_image"
+    }
+   },
+   "top_k": 2,
+   "selection": "ridge linear probe on train, scored by VALIDATION macro-F1 (per-label thresholds); top-k per modality concatenated; test never used",
+   "probe_lambdas": [
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+   ],
+   "legacy_pair_v1": [
+    "roberta-base",
+    "vit-B16-in21k"
+   ],
+   "policy": "pretrained, frozen (requires_grad=False, eval mode); SHA-256 weight fingerprints before/after extraction"
+  },
+  "predictor_settings": {
+   "models": [
+    "ridge",
+    "rf"
+   ],
+   "baseline": "training-mean gain",
+   "ridge_alphas": [
+    0.01,
+    0.022758459260747887,
+    0.05179474679231213,
+    0.11787686347935872,
+    0.2682695795279726,
+    0.6105402296585329,
+    1.3894954943731375,
+    3.1622776601683795,
+    7.196856730011521,
+    16.378937069540648,
+    37.27593720314942,
+    84.83428982440725,
+    193.06977288832496,
+    439.3970560760795,
+    1000.0
+   ],
+   "rf": {
+    "n_estimators": 100,
+    "min_samples_leaf": 3,
+    "random_state": 0,
+    "n_jobs": 1
+   },
+   "feature_sets": {
+    "S0": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min"
+    ],
+    "S1": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio"
+    ],
+    "S2": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn"
+    ],
+    "S3": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom"
+    ],
+    "S4": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a"
+    ],
+    "S5": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a",
+     "ece_a",
+     "ece_v",
+     "brier_a",
+     "brier_v",
+     "overconf_a",
+     "overconf_v"
+    ]
+   },
+   "validation_schemes": {
+    "LOCO": "leave one modality-quality condition out",
+    "LOSO": "leave one seed out",
+    "LODO": "leave one dataset out (MM-IMDb + external image-text datasets)"
+   },
+   "scaling_and_tuning": "inside the training groups only",
+   "metrics": [
+    "MAE",
+    "Spearman",
+    "Kendall",
+    "SignAcc"
+   ]
+  },
+  "decision_rule": {
+   "options": [
+    "unimodal (validation-best)",
+    "ensemble",
+    "fusion"
+   ],
+   "choice": "argmax of predicted gain minus family cost; unimodal if none is positive",
+   "regret": "best achievable test macro-F1 minus chosen option"
+  },
+  "episodes": {
+   "seeds": 5,
+   "noise_levels": [
+    0.0,
+    1.0,
+    2.0,
+    4.0
+   ],
+   "split_mode": "official",
+   "test_frac": 0.2,
+   "val_frac": 0.2,
+   "split": "official MM-IMDb split (seeds vary initialisation and noise); random movie-level split per seed in 'random' mode"
+  },
+  "training": {
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch": 128,
+   "max_epochs": 40,
+   "patience": 6,
+   "hidden": 512,
+   "dropout": 0.3,
+   "optimizer": "AdamW",
+   "early_stopping": "validation macro-F1 (threshold-tuned)",
+   "fusion_methods": [
+    "logit_avg",
+    "weighted_logits",
+    "stacking",
+    "concat_mlp",
+    "gmu",
+    "cross_attn"
+   ]
+  },
+  "finetune": {
+   "run": true,
+   "text": "top-1 selected HF text encoder, all layers",
+   "image": "top-1 selected image encoder, last 4 blocks",
+   "epochs": 3,
+   "lr_text": 2e-05,
+   "lr_image": 1e-05,
+   "lr_head": 0.001,
+   "batch_text": 16,
+   "batch_image": 32,
+   "warmup": 0.06,
+   "loss": "same imbalance method",
+   "model_selection": "best validation macro-F1 epoch",
+   "train_split_only": true
+  },
+  "external": {
+   "datasets": [
+    "TMDB-Posters",
+    "CrisisMMD-Inf",
+    "Fashion-Usage"
+   ],
+   "max_n": 8000,
+   "seeds": 3,
+   "noise_levels": [
+    0.0,
+    1.0,
+    2.0,
+    4.0
+   ],
+   "min_class": 60,
+   "encoders": "the same frozen encoders selected on MM-IMDb validation (no re-selection)",
+   "leakage": "TMDB posters with cosine >= dup_cosine to any MM-IMDb poster are removed"
+  },
+  "literature": [
+   {
+    "model": "GMU (Arevalo et al., ICLR-W 2017)",
+    "encoders": "VGG-16 + word2vec",
+    "setting": "frozen",
+    "micro_f1": 0.63,
+    "macro_f1": 0.541,
+    "weighted_f1": 0.617,
+    "samples_f1": 0.63,
+    "source": "analysis docx [17]",
+    "split": "official"
+   },
+   {
+    "model": "CCA (MultiBench, Liang et al. 2021)",
+    "encoders": "MultiBench features",
+    "setting": "frozen",
+    "micro_f1": 0.593,
+    "macro_f1": 0.502,
+    "weighted_f1": NaN,
+    "samples_f1": NaN,
+    "source": "analysis docx/pdf [18]",
+    "split": "official"
+   },
+   {
+    "model": "RefNet (MultiBench 2021)",
+    "encoders": "MultiBench features",
+    "setting": "frozen",
+    "micro_f1": 0.592,
+    "macro_f1": 0.502,
+    "weighted_f1": NaN,
+    "samples_f1": NaN,
+    "source": "analysis docx/pdf [18]",
+    "split": "official"
+   },
+   {
+    "model": "LRTF (MultiBench 2021)",
+    "encoders": "MultiBench features",
+    "setting": "frozen",
+    "micro_f1": 0.592,
+    "macro_f1": 0.492,
+    "weighted_f1": NaN,
+    "samples_f1": NaN,
+    "source": "analysis docx/pdf [18]",
+    "split": "official"
+   },
+   {
+    "model": "Unimodal text (MultiBench 2021)",
+    "encoders": "MultiBench features",
+    "setting": "frozen",
+    "micro_f1": 0.586,
+    "macro_f1": 0.456,
+    "weighted_f1": NaN,
+    "samples_f1": NaN,
+    "source": "analysis pdf [1]",
+    "split": "official"
+   },
+   {
+    "model": "Unimodal image (MultiBench 2021)",
+    "encoders": "MultiBench features",
+    "setting": "frozen",
+    "micro_f1": 0.401,
+    "macro_f1": 0.253,
+    "weighted_f1": NaN,
+    "samples_f1": NaN,
+    "source": "analysis pdf [1]",
+    "split": "official"
+   },
+   {
+    "model": "InfMasking, CLIP backbone, linear probe (2025)",
+    "encoders": "CLIP",
+    "setting": "frozen (linear probe)",
+    "micro_f1": NaN,
+    "macro_f1": 0.5593,
+    "weighted_f1": NaN,
+    "samples_f1": NaN,
+    "source": "arXiv:2509.25270 (verify)",
+    "split": "official"
+   },
+   {
+    "model": "MMBT (Kiela et al. 2019)",
+    "encoders": "BERT-base + ResNet-152",
+    "setting": "fine-tuned",
+    "micro_f1": 0.668,
+    "macro_f1": 0.616,
+    "weighted_f1": NaN,
+    "samples_f1": NaN,
+    "source": "arXiv:1909.02950 (verify)",
+    "split": "official"
+   }
+  ]
+ }
+}

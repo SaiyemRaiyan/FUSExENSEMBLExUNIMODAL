@@ -1,3 +1,0 @@
-role,model,revision,dim,pretraining_data,objective,labels_used_in_pretraining,fine_tuned_on_mmimdb,trainable_params,frozen_verified,nan_rows
-text,roberta-base,None,768,"BookCorpus, English Wikipedia, CC-News, OpenWebText, Stories (~160 GB of text)",masked language modelling (self-supervised),False,False,0,True,0
-image,google/vit-base-patch16-224-in21k,None,768,"ImageNet-21k (about 14M images, 21,843 classes)",supervised image classification,True,False,0,True,0

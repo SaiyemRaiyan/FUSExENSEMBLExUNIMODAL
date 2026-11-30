@@ -1,0 +1,9 @@
+hypothesis,frozen_criterion,observed,verdict
+H1 (RQ1),S0 beats mean-gain baseline: MAE gain >= 5% and Spearman >= 0.2,"MAE gain +7.8%, Spearman 0.09",NOT SUPPORTED
+H2 (RQ2),S3 beats S0: MAE gain >= 5% and Wilcoxon p < 0.05,"MAE gain +4.3%, p=0.55",NOT SUPPORTED
+H3 (RQ3),S4 beats S3: MAE gain >= 5% and Wilcoxon p < 0.05,"MAE gain +6.0%, p=0.0187",SUPPORTED
+H4 (RQ4),predicted-gain selector top-1 >= best constant + 0.05,0.287 vs 0.287,NOT SUPPORTED
+H5 (RQ5),predicted-gain decisions have regret <= best baseline - 0.002,0.0116 vs 0.0122,NOT SUPPORTED
+H6 (LODO),S3 beats S0 on the unseen dataset (pooled over both directions): MAE gain >= 5% and Wilcoxon p < 0.05,"MAE gain -2247.6%, p=9.57e-51",NOT SUPPORTED
+H7 (LODO),ridge-S3 decisions have regret <= best training-chosen constant - 0.002 (mean of both directions),0.0176 vs 0.0185,NOT SUPPORTED
+H0 (descriptive),fusion/ensemble beats the best unimodal model beyond the ROPE (clean),"0/6 methods beneficial, 0 harmful, 1 equivalent",NOT SUPPORTED
