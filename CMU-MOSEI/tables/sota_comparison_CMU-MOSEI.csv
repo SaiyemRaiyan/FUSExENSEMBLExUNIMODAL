@@ -1,0 +1,14 @@
+model,encoders,setting,Acc2_nn,Acc2_np,F1_nn,F1_np,Acc7,MAE,source
+EBMC,BERT text + COVAREP/Facet features,BERT fine-tuned,86.04,88.1,86.23,88.07,57.32,0.505,analysis docx [12]
+EMOE (unaligned),BERT text + COVAREP/Facet features,BERT fine-tuned,,85.5,,85.5,53.9,0.53,analysis docx [14]
+DPDF-LQ (BERT-large),BERT-large text + features,fine-tuned,83.37,86.65,83.77,86.63,54.88,0.517,analysis docx [13]
+MulT (MultiBench),GloVe + COVAREP + Facet (pre-extracted),frozen features,,82.1,,,,,synthesis pdf [1]
+LF-Transformer (MultiBench),GloVe + COVAREP + Facet (pre-extracted),frozen features,,80.6,,,,,synthesis pdf [1]
+MMPareto (BalanceBenchmark),benchmark encoders,trained,,81.18,,74.64,,,analysis docx [16]
+Unimodal language (MultiBench),GloVe (pre-extracted),frozen features,,78.8,,,,,synthesis pdf [1]
+Unimodal video (MultiBench),Facet (pre-extracted),frozen features,,67.2,,,,,analysis docx [18]
+Unimodal audio (MultiBench),COVAREP (pre-extracted),frozen features,,66.4,,,,,analysis docx [18]
+OURS (frozen): ridge: speech + video (concat),COVAREP + Facet/OpenFace + frozen E5 / SiEBERT / XLM-R,frozen encoders + trained head,81.69506334643948,86.72245467224546,82.24029435471752,86.7163423918991,51.46352118829183,0.532578396136926,this notebook (standard folds)
+"OURS (frozen): ridge: speech: lexical, generic encoder only",,frozen encoders + ridge,81.65137614678899,85.74616457461646,82.14525270751787,85.72505010638154,49.62865880297073,0.5669526463798888,this notebook
+OURS (frozen): ridge: video,,frozen encoders + ridge,67.36566186107471,69.53974895397491,68.36071461608161,69.4575149027488,40.782000873743996,0.8008322199582294,this notebook
+OURS (frozen): ridge: speech: acoustic only,,frozen encoders + ridge,67.64962865880297,68.42398884239888,67.94636717771374,67.58308858361659,39.66797728265618,0.8091054625763981,this notebook

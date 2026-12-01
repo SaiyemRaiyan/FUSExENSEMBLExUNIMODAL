@@ -1,0 +1,13 @@
+true,predicted,share_of_true
+sushi,sashimi,0.04008438818565401
+beef_tartare,beef_carpaccio,0.03777777777777778
+gyoza,dumplings,0.032327586206896554
+tuna_tartare,beef_tartare,0.035545023696682464
+filet_mignon,steak,0.0330188679245283
+sashimi,sushi,0.028761061946902654
+cup_cakes,crab_cakes,0.02631578947368421
+sashimi,tuna_tartare,0.02654867256637168
+foie_gras,beef_tartare,0.02546296296296296
+beef_tartare,sashimi,0.022222222222222223
+tuna_tartare,sashimi,0.02132701421800948
+risotto,scallops,0.01694915254237288

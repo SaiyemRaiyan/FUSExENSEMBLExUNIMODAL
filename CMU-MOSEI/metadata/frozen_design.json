@@ -1,0 +1,465 @@
+{
+ "sha256": "b076db98a074e172a3934e41fe39b3a91af1e95e954de75fe4039a2d39d6ef39",
+ "created_utc": "2026-12-01T01:47:01.233088Z",
+ "design": {
+  "design_version": "cmu-mosei-frozen-v2",
+  "amendments": [
+   "v1 -> v2, made AFTER the v1 results were seen (v1: audio 0.409 / video 0.420 macro-F1 on 3 classes, no fusion gain beyond the ROPE). Causes: (a) v1 read one label per video (3,293) instead of one per segment (23,259) and pooled whole-video features; (b) v1 left out the words, while every CMU-MOSEI result above 80% Acc-2 uses language. Changes: segment-level labels and interval pooling; speech modality = COVAREP acoustic view + lexical view (words from TimestampedWords embedded by frozen text encoders, one generic and two sentiment-supervised, flagged; GloVe kept as the v1 text feature); video = Facet42 + OpenFace2; per-block standardisation + PCA; primary task 3-class -> binary (zero excluded, Acc-2); attention fusion added (as in the CMU-MOSI v3 design). Hypotheses, thresholds, ROPE, imbalance method, heads, episode grid and predictor settings unchanged."
+  ],
+  "task": {
+   "dataset": "CMU-MOSEI",
+   "modalities": {
+    "a": "speech (acoustic COVAREP + lexical: the words spoken)",
+    "v": "video (face: Facet42 + OpenFace2)"
+   },
+   "labels": "binary sentiment from the continuous segment score: negative (< 0) vs positive (> 0); score == 0 excluded",
+   "secondary_labels": "3-class (|score| <= 0.5 neutral), Acc-5, Acc-7, MAE, Pearson r (section 6.5)",
+   "primary_metric": "macro-F1 over the 2 classes (accuracy = Acc-2 is reported next to it)",
+   "gain": "delta = F1(method) - max(F1 speech, F1 video), measured on the test split",
+   "performance_target": "Acc-2 >= 0.8 on the standard test split (a reporting target, not a hypothesis)"
+  },
+  "hypotheses": {
+   "H1 (RQ1)": "The accuracy-gap features (S0) predict the fusion gain better than a mean-gain baseline (held-out LOCO).",
+   "H2 (RQ2)": "Adding error-dependence features (S3 vs S0) reduces held-out MAE of the gain prediction.",
+   "H3 (RQ3)": "Adding confidence-based error identification (S4 vs S3) reduces held-out MAE further.",
+   "H4 (RQ4)": "Predicted gains select the best fusion method more often than the best constant choice.",
+   "H5 (RQ5)": "Decisions from predicted gains have lower regret than accuracy-based rules and constant choices.",
+   "H6 (LODO)": "Error-dependence features (S3) predict the gain on an unseen dataset better than S0 (pooled LODO MAE, ridge).",
+   "H7 (LODO)": "On an unseen dataset, ridge-S3 decisions have lower regret than the best constant option chosen on the training dataset."
+  },
+  "thresholds": {
+   "rope_halfwidth": 0.01,
+   "rope_decision_prob": 0.95,
+   "benefit_eps": 0.01,
+   "cost_ensemble": 0.005,
+   "cost_fusion": 0.01,
+   "alpha": 0.05,
+   "min_rel_mae_gain": 0.05,
+   "min_spearman": 0.2,
+   "min_selector_gain": 0.05,
+   "min_regret_gain": 0.002,
+   "decision_rule_for_class": "argmax of the predicted class probabilities"
+  },
+  "rope": {
+   "definition": "|delta| <= rope_halfwidth is practically equivalent",
+   "posterior": "Student-t posterior of the mean gain over seeds (non-informative prior)",
+   "decision": "beneficial / harmful / equivalent if posterior mass >= rope_decision_prob, else inconclusive"
+  },
+  "imbalance": {
+   "method": "class-weighted cross-entropy, w_c = N / (C * n_c)",
+   "enabled": true,
+   "fit_on": "training split only",
+   "evaluation": "macro-F1 (every class counts equally)",
+   "stacking": "logistic regression with balanced class weights on validation logits",
+   "resampling": "none"
+  },
+  "predictor_settings": {
+   "models": [
+    "ridge",
+    "rf"
+   ],
+   "baseline": "training-mean gain",
+   "ridge_alphas": [
+    0.01,
+    0.022758459260747887,
+    0.05179474679231213,
+    0.11787686347935872,
+    0.2682695795279726,
+    0.6105402296585329,
+    1.3894954943731375,
+    3.1622776601683795,
+    7.196856730011521,
+    16.378937069540648,
+    37.27593720314942,
+    84.83428982440725,
+    193.06977288832496,
+    439.3970560760795,
+    1000.0
+   ],
+   "rf": {
+    "n_estimators": 100,
+    "min_samples_leaf": 3,
+    "random_state": 0,
+    "n_jobs": 1
+   },
+   "feature_sets": {
+    "S0": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min"
+    ],
+    "S1": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio"
+    ],
+    "S2": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn"
+    ],
+    "S3": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom"
+    ],
+    "S4": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a"
+    ],
+    "S5": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a",
+     "ece_a",
+     "ece_v",
+     "brier_a",
+     "brier_v",
+     "overconf_a",
+     "overconf_v"
+    ]
+   },
+   "validation_schemes": {
+    "LOCO": "leave one modality-quality condition out",
+    "LOSO": "leave one split-seed out",
+    "LODO": "leave one dataset out (CMU-MOSEI <-> CH-SIMS, both directions)"
+   },
+   "scaling_and_tuning": "inside the training groups only",
+   "metrics": [
+    "MAE",
+    "Spearman",
+    "Kendall",
+    "SignAcc"
+   ]
+  },
+  "decision_rule": {
+   "options": [
+    "unimodal (validation-best)",
+    "ensemble",
+    "fusion"
+   ],
+   "choice": "argmax of predicted gain minus family cost; unimodal if none is positive",
+   "regret": "best achievable test macro-F1 minus chosen option"
+  },
+  "methods": {
+   "all": [
+    "audio",
+    "video",
+    "logit_avg",
+    "weighted_logits",
+    "stacking",
+    "concat_mlp",
+    "cross_attn",
+    "attn_fusion"
+   ],
+   "family": {
+    "logit_avg": "ensemble",
+    "weighted_logits": "ensemble",
+    "stacking": "ensemble",
+    "concat_mlp": "fusion",
+    "cross_attn": "fusion",
+    "attn_fusion": "fusion"
+   }
+  },
+  "episodes": {
+   "seeds": 5,
+   "noise_levels": [
+    0.0,
+    1.0,
+    2.0,
+    4.0
+   ],
+   "test_frac": 0.2,
+   "val_frac": 0.2,
+   "split": "speaker(video)-disjoint random split per seed; the standard CMU-MOSEI folds are used in TEST 1/2, 6.5 and section 17",
+   "cv": "video-independent GroupKFold, k = 10 (section 14.1, descriptive)"
+  },
+  "training": {
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch": 32,
+   "max_epochs": 30,
+   "patience": 5,
+   "hidden": 128,
+   "optimizer": "AdamW",
+   "early_stopping": "validation macro-F1"
+  },
+  "feature_pipeline": {
+   "segment_pooling": "frames whose time interval overlaps the labelled segment interval; frozen functionals mean/std/p10/p90/absdiff per dimension; non-finite values (COVAREP -inf) set to the training-free per-dimension median of the video",
+   "acoustic_blocks": {
+    "covarep": "COVAREP (74 dims: F0, VUV, NAQ, QOQ, H1H2, PSP, MDQ, peak slope, Rd, creak, MCEP, HMPDM/HMPDD) functionals + voiced ratio + voiced-F0 mean/std"
+   },
+   "lexical_blocks": {
+    "text": "words of TimestampedWords whose midpoint lies in the segment, 'sp' removed, joined with spaces",
+    "lex": "intfloat/multilingual-e5-large mean-pooled, L2-normalised ('query: ' prefix; generic, no sentiment labels)",
+    "sent": "siebert/sentiment-roberta-large-english <s> embedding (+ sent_p: logits and probabilities); sentiment-supervised, flagged",
+    "sentx": "cardiffnlp/twitter-xlm-roberta-base-sentiment <s> embedding (+ sentx_p); sentiment-supervised, multilingual, flagged",
+    "glove": "mean of the 300-d GloVe vectors shipped in TimestampedWordVectors (v1 text feature)"
+   },
+   "video_blocks": {
+    "facet": "Facet 4.2 (35 dims: emotion evidence + action units) functionals",
+    "openface": "OpenFace 2.0 (713 dims: gaze, head pose, landmarks, action units) functionals over frames with confidence >= 0.5"
+   },
+   "per_split_reduction": "per block: standardise (train stats) -> clip +/-5 -> PCA (BLOCK_PCA components, whitened, train split only; 0 = none) -> clip +/-5; blocks concatenated in a fixed order -> optional Gaussian degradation of the whole modality",
+   "block_pca": {
+    "covarep": 128,
+    "glove": 64,
+    "lex": 128,
+    "sent": 64,
+    "sent_p": 0,
+    "sentx": 64,
+    "sentx_p": 0,
+    "facet": 64,
+    "openface": 128,
+    "acoustic": 64,
+    "vision": 128,
+    "ft_lex": 128
+   },
+   "acoustic_block_names": [
+    "covarep",
+    "acoustic"
+   ],
+   "lexical_block_names": [
+    "lex",
+    "sent",
+    "sent_p",
+    "sentx",
+    "sentx_p",
+    "glove",
+    "ft_lex"
+   ]
+  },
+  "frozen_encoders": {
+   "policy": "pretrained, never fine-tuned in sections 2-16; requires_grad=False, eval mode; SHA-256 weight fingerprints verified before/after extraction and identical across datasets",
+   "text": {
+    "lex": "intfloat/multilingual-e5-large",
+    "sent": "siebert/sentiment-roberta-large-english",
+    "sentx": "cardiffnlp/twitter-xlm-roberta-base-sentiment"
+   },
+   "handcrafted": [
+    "COVAREP (MATLAB toolbox, no learned weights)",
+    "Facet 4.2 (iMotions, supervised expression models)",
+    "OpenFace 2.0 (landmark / AU models)"
+   ]
+  },
+  "lodo": {
+   "enabled": true,
+   "external_dataset": "CH-SIMS",
+   "source": "tamb2203579/CH-SIMS/Processed/unaligned_39.pkl",
+   "labels": "binary sentiment from the CH-SIMS multimodal score (negative < 0 < positive, zero excluded)",
+   "features": "same functional pooling; CH-SIMS audio = 33-d librosa frames, video = OpenFace 2.0 frames; text = the multilingual frozen encoders (lex, sentx) shared with CMU-MOSEI (fingerprints compared)",
+   "groups": "video-disjoint splits",
+   "same_pipeline": "same heads, same episode grid, same diagnostics",
+   "scheme": "two-dataset LODO: fit the gain predictor on one dataset's episodes, predict the other's, both directions"
+  },
+  "fine_tuning": {
+   "enabled": true,
+   "split": "standard CMU-MOSEI train/valid/test",
+   "seeds": 3,
+   "encoder": "fresh copy of the generic lexical encoder (lex), all layers + head, run after LODO",
+   "text": {
+    "model": "intfloat/multilingual-e5-large",
+    "epochs": 4,
+    "lr": 1e-05,
+    "batch": 16,
+    "max_len": 96
+   },
+   "early_stopping": "validation macro-F1, patience 2",
+   "loss": "class-weighted cross-entropy",
+   "fusion": "the same 8 methods on [fine-tuned lexical embedding + frozen acoustic] vs frozen video",
+   "acoustic_visual": "not fine-tunable here: the release ships pre-extracted COVAREP/Facet/OpenFace features, no raw media"
+  },
+  "literature": [
+   {
+    "model": "EBMC",
+    "encoders": "BERT text + COVAREP/Facet features",
+    "setting": "BERT fine-tuned",
+    "Acc2_nn": 86.04,
+    "Acc2_np": 88.1,
+    "F1_nn": 86.23,
+    "F1_np": 88.07,
+    "Acc7": 57.32,
+    "MAE": 0.505,
+    "source": "analysis docx [12]"
+   },
+   {
+    "model": "EMOE (unaligned)",
+    "encoders": "BERT text + COVAREP/Facet features",
+    "setting": "BERT fine-tuned",
+    "Acc2_nn": NaN,
+    "Acc2_np": 85.5,
+    "F1_nn": NaN,
+    "F1_np": 85.5,
+    "Acc7": 53.9,
+    "MAE": 0.53,
+    "source": "analysis docx [14]"
+   },
+   {
+    "model": "DPDF-LQ (BERT-large)",
+    "encoders": "BERT-large text + features",
+    "setting": "fine-tuned",
+    "Acc2_nn": 83.37,
+    "Acc2_np": 86.65,
+    "F1_nn": 83.77,
+    "F1_np": 86.63,
+    "Acc7": 54.88,
+    "MAE": 0.517,
+    "source": "analysis docx [13]"
+   },
+   {
+    "model": "MulT (MultiBench)",
+    "encoders": "GloVe + COVAREP + Facet (pre-extracted)",
+    "setting": "frozen features",
+    "Acc2_nn": NaN,
+    "Acc2_np": 82.1,
+    "F1_nn": NaN,
+    "F1_np": NaN,
+    "Acc7": NaN,
+    "MAE": NaN,
+    "source": "synthesis pdf [1]"
+   },
+   {
+    "model": "LF-Transformer (MultiBench)",
+    "encoders": "GloVe + COVAREP + Facet (pre-extracted)",
+    "setting": "frozen features",
+    "Acc2_nn": NaN,
+    "Acc2_np": 80.6,
+    "F1_nn": NaN,
+    "F1_np": NaN,
+    "Acc7": NaN,
+    "MAE": NaN,
+    "source": "synthesis pdf [1]"
+   },
+   {
+    "model": "MMPareto (BalanceBenchmark)",
+    "encoders": "benchmark encoders",
+    "setting": "trained",
+    "Acc2_nn": NaN,
+    "Acc2_np": 81.18,
+    "F1_nn": NaN,
+    "F1_np": 74.64,
+    "Acc7": NaN,
+    "MAE": NaN,
+    "source": "analysis docx [16]"
+   },
+   {
+    "model": "Unimodal language (MultiBench)",
+    "encoders": "GloVe (pre-extracted)",
+    "setting": "frozen features",
+    "Acc2_nn": NaN,
+    "Acc2_np": 78.8,
+    "F1_nn": NaN,
+    "F1_np": NaN,
+    "Acc7": NaN,
+    "MAE": NaN,
+    "source": "synthesis pdf [1]"
+   },
+   {
+    "model": "Unimodal video (MultiBench)",
+    "encoders": "Facet (pre-extracted)",
+    "setting": "frozen features",
+    "Acc2_nn": NaN,
+    "Acc2_np": 67.2,
+    "F1_nn": NaN,
+    "F1_np": NaN,
+    "Acc7": NaN,
+    "MAE": NaN,
+    "source": "analysis docx [18]"
+   },
+   {
+    "model": "Unimodal audio (MultiBench)",
+    "encoders": "COVAREP (pre-extracted)",
+    "setting": "frozen features",
+    "Acc2_nn": NaN,
+    "Acc2_np": 66.4,
+    "F1_nn": NaN,
+    "F1_np": NaN,
+    "Acc7": NaN,
+    "MAE": NaN,
+    "source": "analysis docx [18]"
+   }
+  ]
+ }
+}

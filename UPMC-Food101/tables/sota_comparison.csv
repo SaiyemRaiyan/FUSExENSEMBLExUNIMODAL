@@ -1,0 +1,20 @@
+model,encoders,setting,accuracy,source,macro_f1
+"UniS-MMC (Zou et al., ACL Findings 2023)",ViT + BERT,fine-tuned,0.947,analysis docx [15],
+ME (reported in UniS-MMC),DenseNet + BERT,fine-tuned,0.946,analysis docx [15],
+MBSD / MLA (BalanceBenchmark),benchmark encoders,fine-tuned,0.9316,analysis docx [16],
+Batch augmentation + unimodal fine-tuning (2025),ViT + BERT,fine-tuned,0.9263,arXiv:2505.06592 (verify),
+Early fusion BERT + InceptionV3 (Gallo et al. 2020),InceptionV3 + BERT,fine-tuned,0.925,paperswithcode (verify),
+Baseline (BalanceBenchmark),benchmark encoders,fine-tuned,0.9165,analysis docx [16],
+"TMC (Han et al., ICLR 2021)",pre-extracted features,frozen,0.913,synthesis pdf [7],
+EDL feature fusion (in TMC),pre-extracted features,frozen,0.905,synthesis pdf [7],
+Best single view EDL (in TMC),pre-extracted features,frozen,0.874,synthesis pdf [7],
+Unimodal text BERT (in UniS-MMC),BERT,fine-tuned,0.868,analysis docx [15],
+Unimodal image ViT (in UniS-MMC),ViT,fine-tuned,0.731,analysis docx [15],
+"OURS v2 final frozen system: ensemble+fusion family (weighted, stacking, concat, GMU, xattn; all seeds)",clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image,frozen (heads only),0.9633738334213771,this notebook,0.9630988852550845
+OURS v2 text (mean of seeds),clip-L14-text + bge-large-en-v1.5,frozen (heads only),0.8620795914773727,this notebook,0.8647344746311227
+OURS v2 image (mean of seeds),siglip-so400m + clip-L14-image,frozen (heads only),0.8525708751540764,this notebook,0.8518931586474376
+OURS v2 logit_avg (mean of seeds),clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image,frozen (heads only),0.9486925515055468,this notebook,0.9483841707350171
+OURS v2 concat_mlp (mean of seeds),clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image,frozen (heads only),0.9541732699418912,this notebook,0.9538321031930663
+OURS v2 gmu (mean of seeds),clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image,frozen (heads only),0.9614148617714386,this notebook,0.9610876802834547
+"OURS v1 encoders, best method (gmu)",RoBERTa-base + ViT-B/16-in21k,frozen (heads only),0.9200783588659975,this notebook,0.9193951648071546
+OURS CLIP zero-shot photo+title,CLIP-L/14,training-free,0.9064536009860891,this notebook,0.9027860735567944

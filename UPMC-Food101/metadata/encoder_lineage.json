@@ -1,0 +1,371 @@
+{
+ "dataset_fingerprint": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+ "encoders": {
+  "roberta-base": {
+   "role": "text",
+   "key": "roberta-base",
+   "model_id": "roberta-base",
+   "kind": "hf_mean",
+   "feature_dim": 768,
+   "n_nan_rows": 0,
+   "feature_sha256": "b1f467f6ee237faaebebc49e7a7705931389a35157f699e49c47db649eaf3af0",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 124645632,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "4d3473acf5c25f2af1d520742eb9ba87532c531dcfc27d5f218d86cfee2345d5",
+   "weights_sha256_after": "4d3473acf5c25f2af1d520742eb9ba87532c531dcfc27d5f218d86cfee2345d5",
+   "frozen_verified": true,
+   "sec_per_sample": 0.00048617484151854346,
+   "precision": "fp16 autocast",
+   "pooling": "masked mean",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "RoBERTa-base (12 layers, 768-d)",
+   "objective": "masked language modelling (self-supervised)",
+   "pretraining_data": "BookCorpus, English Wikipedia, CC-News, OpenWebText, Stories (~160 GB)",
+   "supervised_labels_used": false,
+   "food_contamination_risk": "low (generic web text; no food-class labels)",
+   "preprocessing": {
+    "max_tokens": 64,
+    "chunks": null,
+    "source": "recipe-page titles (HTML entities decoded)"
+   },
+   "device": "cuda:0"
+  },
+  "all-mpnet-base-v2": {
+   "role": "text",
+   "key": "all-mpnet-base-v2",
+   "model_id": "sentence-transformers/all-mpnet-base-v2",
+   "kind": "hf_mean",
+   "feature_dim": 768,
+   "n_nan_rows": 0,
+   "feature_sha256": "6f0ce11e65d1f271d2be18dd13dabcc3610f21c6df4365a43382c19376523294",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 109486464,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "f6813896a846332eec68393ec969f6b13b601ebdd7035be72f26bc04d4cd147d",
+   "weights_sha256_after": "f6813896a846332eec68393ec969f6b13b601ebdd7035be72f26bc04d4cd147d",
+   "frozen_verified": true,
+   "sec_per_sample": 0.000521671247780954,
+   "precision": "fp16 autocast",
+   "pooling": "masked mean",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "MPNet-base (12 layers, 768-d)",
+   "objective": "contrastive sentence-pair training",
+   "pretraining_data": "~1B sentence pairs (Reddit, S2ORC, WikiAnswers, StackExchange, MS MARCO, ...)",
+   "supervised_labels_used": false,
+   "food_contamination_risk": "possible (web text pairs may include recipe titles; no class labels)",
+   "preprocessing": {
+    "max_tokens": 64,
+    "chunks": null,
+    "source": "recipe-page titles (HTML entities decoded)"
+   },
+   "device": "cuda:0"
+  },
+  "bge-large-en-v1.5": {
+   "role": "text",
+   "key": "bge-large-en-v1.5",
+   "model_id": "BAAI/bge-large-en-v1.5",
+   "kind": "hf_cls",
+   "feature_dim": 1024,
+   "n_nan_rows": 0,
+   "feature_sha256": "8f2e13740854b936c9644ac67d35638aa467e7ce7ce44d08d4fba0147b805f15",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 335141888,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "2541c614e3ad1fab5aaf530e13c72c66cd07ce129d76d8c2230bf08f79d34755",
+   "weights_sha256_after": "2541c614e3ad1fab5aaf530e13c72c66cd07ce129d76d8c2230bf08f79d34755",
+   "frozen_verified": true,
+   "sec_per_sample": 0.0012709637847515421,
+   "precision": "fp16 autocast",
+   "pooling": "CLS",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "BERT-large (24 layers, 1024-d)",
+   "objective": "RetroMAE pretraining + contrastive text-pair fine-tuning",
+   "pretraining_data": "large-scale web/text-pair corpora (C-MTP)",
+   "supervised_labels_used": true,
+   "food_contamination_risk": "possible (web text pairs; no UPMC labels documented)",
+   "preprocessing": {
+    "max_tokens": 64,
+    "chunks": null,
+    "source": "recipe-page titles (HTML entities decoded)"
+   },
+   "device": "cuda:0"
+  },
+  "clip-L14-text": {
+   "role": "text",
+   "key": "clip-L14-text",
+   "model_id": "openai/clip-vit-large-patch14",
+   "kind": "clip_text",
+   "feature_dim": 768,
+   "n_nan_rows": 0,
+   "feature_sha256": "0d3013fbf8b9cc227a7bd56e230f7da7a50cf21daf1bd985e20d4222278e1c1a",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 123650304,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "e5514f489eb098554fec88c895502a9261a79f9fc526c3e20c8092c55addc4be",
+   "weights_sha256_after": "e5514f489eb098554fec88c895502a9261a79f9fc526c3e20c8092c55addc4be",
+   "frozen_verified": true,
+   "sec_per_sample": 0.00043078877646988685,
+   "precision": "fp16 autocast",
+   "pooling": "projected EOS embedding",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "CLIP ViT-L/14 (vision 304M, text 123M)",
+   "objective": "image-text contrastive (InfoNCE)",
+   "pretraining_data": "WIT-400M web image-text pairs",
+   "supervised_labels_used": false,
+   "food_contamination_risk": "possible (web food photos with captions; CLIP reports Food-101 overlap analysis)",
+   "preprocessing": {
+    "max_tokens": 77,
+    "chunks": 1,
+    "source": "recipe-page titles (HTML entities decoded)"
+   },
+   "device": "cuda:0"
+  },
+  "vit-B16-in21k": {
+   "role": "image",
+   "key": "vit-B16-in21k",
+   "model_id": "google/vit-base-patch16-224-in21k",
+   "kind": "vit_cls",
+   "feature_dim": 768,
+   "n_nan_rows": 0,
+   "feature_sha256": "b48ab553e7e89840312e9c2dbcb2e60b290b24e47999d472210357c1ac9f7f51",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 86389248,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "8f72d39ff4151c1385e4916cc3ace1c1311f067d45900debd53018d38939481e",
+   "weights_sha256_after": "8f72d39ff4151c1385e4916cc3ace1c1311f067d45900debd53018d38939481e",
+   "frozen_verified": true,
+   "sec_per_sample": 0.005104628112232845,
+   "precision": "fp16 autocast",
+   "pooling": "CLS of last hidden state",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "ViT-B/16, 224 px",
+   "objective": "supervised image classification",
+   "pretraining_data": "ImageNet-21k (about 14M images, 21,843 classes, includes dish categories)",
+   "supervised_labels_used": true,
+   "food_contamination_risk": "moderate (ImageNet-21k has food classes)",
+   "preprocessing": {
+    "do_resize": true,
+    "size": {
+     "height": 224,
+     "width": 224
+    },
+    "crop_size": null,
+    "do_center_crop": null,
+    "image_mean": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "image_std": [
+     0.5,
+     0.5,
+     0.5
+    ]
+   },
+   "device": "cuda:1"
+  },
+  "clip-L14-image": {
+   "role": "image",
+   "key": "clip-L14-image",
+   "model_id": "openai/clip-vit-large-patch14",
+   "kind": "clip_image",
+   "feature_dim": 1024,
+   "n_nan_rows": 0,
+   "feature_sha256": "09ee432cac1af627ef5c4a8f16fb6447a92616d1c6b8d439119c829d1b263f36",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 303966208,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "fcff77a06269dde495309acfb122f5987368ef4598a78a2c120c20e056e00f4e",
+   "weights_sha256_after": "fcff77a06269dde495309acfb122f5987368ef4598a78a2c120c20e056e00f4e",
+   "frozen_verified": true,
+   "sec_per_sample": 0.01307110713719901,
+   "precision": "fp16 autocast",
+   "pooling": "pooled (post-LN CLS, pre-projection)",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "CLIP ViT-L/14 (vision 304M, text 123M)",
+   "objective": "image-text contrastive (InfoNCE)",
+   "pretraining_data": "WIT-400M web image-text pairs",
+   "supervised_labels_used": false,
+   "food_contamination_risk": "possible (web food photos with captions; CLIP reports Food-101 overlap analysis)",
+   "preprocessing": {
+    "do_resize": true,
+    "size": {
+     "shortest_edge": 224
+    },
+    "crop_size": {
+     "height": 224,
+     "width": 224
+    },
+    "do_center_crop": true,
+    "image_mean": [
+     0.48145466,
+     0.4578275,
+     0.40821073
+    ],
+    "image_std": [
+     0.26862954,
+     0.26130258,
+     0.27577711
+    ]
+   },
+   "device": "cuda:1"
+  },
+  "siglip-so400m": {
+   "role": "image",
+   "key": "siglip-so400m",
+   "model_id": "google/siglip-so400m-patch14-384",
+   "kind": "siglip_image",
+   "feature_dim": 1152,
+   "n_nan_rows": 0,
+   "feature_sha256": "cd0c9f44e36ce96111b3eaecfe81b6082f892c34be5c3b58508b14addb240254",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 428225600,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "e420fdafd11095bac0665d3cb71e555336310cc773ba4df855d285a0b72dfdd1",
+   "weights_sha256_after": "e420fdafd11095bac0665d3cb71e555336310cc773ba4df855d285a0b72dfdd1",
+   "frozen_verified": true,
+   "sec_per_sample": 0.05566785256092449,
+   "precision": "fp16 autocast",
+   "pooling": "attention-pooling head",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "SigLIP So400m/14, 384 px",
+   "objective": "image-text sigmoid contrastive",
+   "pretraining_data": "WebLI (~10B web image-text pairs)",
+   "supervised_labels_used": false,
+   "food_contamination_risk": "possible (web food photos with captions)",
+   "preprocessing": {
+    "do_resize": true,
+    "size": {
+     "height": 384,
+     "width": 384
+    },
+    "crop_size": null,
+    "do_center_crop": null,
+    "image_mean": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "image_std": [
+     0.5,
+     0.5,
+     0.5
+    ]
+   },
+   "device": "cuda:1"
+  },
+  "dinov2-large": {
+   "role": "image",
+   "key": "dinov2-large",
+   "model_id": "facebook/dinov2-large",
+   "kind": "dinov2",
+   "feature_dim": 2048,
+   "n_nan_rows": 0,
+   "feature_sha256": "49ccdff47e234c45ebc675461ce5b19dd4827a46992bc06bacd88a02e27faf49",
+   "data_sha256": "ecfe24a78ade7703e284a2792ed1dbc438d87911586f5fc154c3568817154ac0",
+   "fine_tuned_on_target": false,
+   "uses_target_labels": false,
+   "revision": null,
+   "parameters_total": 304368640,
+   "parameters_trainable": 0,
+   "eval_mode": true,
+   "weights_sha256_before": "57100575abc24fb987be19b945c60f6a545252740f81b6101be881797cee5d4e",
+   "weights_sha256_after": "57100575abc24fb987be19b945c60f6a545252740f81b6101be881797cee5d4e",
+   "frozen_verified": true,
+   "sec_per_sample": 0.012369568862583575,
+   "precision": "fp16 autocast",
+   "pooling": "CLS + mean patch token (concatenated)",
+   "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "python": "3.13.16"
+   },
+   "architecture": "DINOv2 ViT-L/14 (304M), 224 px",
+   "objective": "self-distillation (DINO + iBOT), no labels",
+   "pretraining_data": "LVD-142M (web images curated by retrieval around curated datasets incl. ETH Food-101 train)",
+   "supervised_labels_used": false,
+   "food_contamination_risk": "elevated (curation seeded with Food-101 train photos; no UPMC test labels)",
+   "preprocessing": {
+    "do_resize": true,
+    "size": {
+     "shortest_edge": 256
+    },
+    "crop_size": {
+     "height": 224,
+     "width": 224
+    },
+    "do_center_crop": true,
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ]
+   },
+   "device": "cuda:1"
+  }
+ },
+ "failed": [],
+ "created_utc": "2026-12-01T12:14:37.981460Z"
+}

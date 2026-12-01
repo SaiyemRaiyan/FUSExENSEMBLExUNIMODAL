@@ -1,0 +1,4 @@
+,Acc2,Acc2,MacroF1,MacroF1,WeightedF1,WeightedF1,AUROC,AUROC,train_min,train_min,epochs,epochs,trainable_M,trainable_M
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+component,,,,,,,,,,,,,,
+lexical - fine-tuned multilingual-E5 (end-to-end head),0.8732682473268247,0.0012578102518334647,0.8641134184236182,0.0036594315167906653,0.8730714343347422,0.0023571892037160817,0.9412476071577195,0.0016354405846954923,17.085110783576965,2.9883919873793827,3.3333333333333335,0.5773502691896258,559.892482,0.0

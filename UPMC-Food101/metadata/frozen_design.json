@@ -1,0 +1,449 @@
+{
+ "sha256": "dbd5d928ef2c845a3fafd32558180443cf3ad718abcd5449e027ec7bc637b129",
+ "created_utc": "2026-12-01T10:02:06.773053Z",
+ "design": {
+  "design_version": "upmcfood101-frozen-v2",
+  "task": {
+   "dataset": "UPMC-Food101",
+   "modalities": {
+    "a": "text (recipe-page title)",
+    "v": "image (food photo)"
+   },
+   "labels": "101 food classes, single-label",
+   "primary_metric": "macro-F1 over classes",
+   "gain": "delta = F1(method) - max(F1 text, F1 image), measured on the official test split",
+   "benchmark_metric": "accuracy (standard for UPMC-Food101)",
+   "secondary_metrics": [
+    "accuracy",
+    "top-5 accuracy",
+    "weighted-F1",
+    "balanced accuracy",
+    "Cohen kappa",
+    "MCC",
+    "macro ROC-AUC (one-vs-rest)",
+    "macro mAP",
+    "log-loss",
+    "ECE (top-label)",
+    "Brier"
+   ]
+  },
+  "hypotheses": {
+   "H1 (RQ1)": "The accuracy-gap features (S0) predict the fusion gain better than a mean-gain baseline (held-out LOCO).",
+   "H2 (RQ2)": "Adding error-dependence features (S3 vs S0) reduces held-out MAE of the gain prediction.",
+   "H3 (RQ3)": "Adding confidence-based error identification (S4 vs S3) reduces held-out MAE further.",
+   "H4 (RQ4)": "Predicted gains select the best fusion method more often than the best constant choice.",
+   "H5 (RQ5)": "Decisions from predicted gains have lower regret than accuracy-based rules and constant choices.",
+   "H6 (RQ2, LODO)": "Across datasets (leave-one-dataset-out), S3 predicts the gain with lower MAE than S0.",
+   "H7 (benchmark)": "The best frozen-encoder system (selected on validation) exceeds the best published frozen-feature accuracy on the official test split by more than the ROPE.",
+   "H8 (ablation c)": "Fine-tuning the selected encoders changes the best test Macro-F1 by more than the ROPE relative to the frozen pipeline."
+  },
+  "thresholds": {
+   "rope_halfwidth": 0.01,
+   "rope_decision_prob": 0.95,
+   "benefit_eps": 0.01,
+   "cost_ensemble": 0.005,
+   "cost_fusion": 0.01,
+   "alpha": 0.05,
+   "min_rel_mae_gain": 0.05,
+   "min_spearman": 0.2,
+   "min_selector_gain": 0.05,
+   "min_regret_gain": 0.002,
+   "decision_rule_per_sample": "arg-max of the predicted class probabilities (single-label task; no tuned thresholds)",
+   "bootstrap": 1000,
+   "dup_cosine": 0.95
+  },
+  "rope": {
+   "definition": "|delta| <= rope_halfwidth is practically equivalent",
+   "posterior": "Student-t posterior of the mean gain over seeds (non-informative prior)",
+   "decision": "beneficial / harmful / equivalent if posterior mass >= rope_decision_prob, else inconclusive"
+  },
+  "imbalance": {
+   "method": "cross-entropy with class weights w_c = min(N / (C * n_c), cap) and label smoothing",
+   "cap": 10.0,
+   "label_smoothing": 0.1,
+   "fit_on": "training split only",
+   "evaluation": "macro-F1 (every class counts equally)",
+   "resampling": "none"
+  },
+  "data": {
+   "split": "official train/test files; validation = stratified VAL_FRAC_OF_TRAIN of train (seed 0)",
+   "val_frac_of_train": 0.1,
+   "deduplication": "exact (text+image feature) duplicates removed inside train and train copies of test pairs removed; test kept intact",
+   "near_duplicate_audit": "test photos with centred cosine >= dup_cosine to a train photo are reported as a de-duplicated test subset",
+   "text_preprocessing": "HTML entities decoded, whitespace normalised, original casing kept"
+  },
+  "encoders": {
+   "text_bank": {
+    "roberta-base": {
+     "id": "roberta-base",
+     "kind": "hf_mean",
+     "max_len": 64
+    },
+    "all-mpnet-base-v2": {
+     "id": "sentence-transformers/all-mpnet-base-v2",
+     "kind": "hf_mean",
+     "max_len": 64,
+     "normalize": true
+    },
+    "bge-large-en-v1.5": {
+     "id": "BAAI/bge-large-en-v1.5",
+     "kind": "hf_cls",
+     "max_len": 64,
+     "normalize": true
+    },
+    "clip-L14-text": {
+     "id": "openai/clip-vit-large-patch14",
+     "kind": "clip_text",
+     "max_len": 77,
+     "chunks": 1
+    }
+   },
+   "image_bank": {
+    "vit-B16-in21k": {
+     "id": "google/vit-base-patch16-224-in21k",
+     "kind": "vit_cls"
+    },
+    "clip-L14-image": {
+     "id": "openai/clip-vit-large-patch14",
+     "kind": "clip_image"
+    },
+    "siglip-so400m": {
+     "id": "google/siglip-so400m-patch14-384",
+     "kind": "siglip_image"
+    },
+    "dinov2-large": {
+     "id": "facebook/dinov2-large",
+     "kind": "dinov2"
+    }
+   },
+   "top_k": 2,
+   "selection": "ridge linear probe on train, scored by VALIDATION macro-F1; top-k per modality concatenated; test never used",
+   "probe_lambdas": [
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+   ],
+   "legacy_pair_v1": [
+    "roberta-base",
+    "vit-B16-in21k"
+   ],
+   "policy": "pretrained, frozen (requires_grad=False, eval mode); SHA-256 weight fingerprints before/after extraction"
+  },
+  "predictor_settings": {
+   "models": [
+    "ridge",
+    "rf"
+   ],
+   "baseline": "training-mean gain",
+   "ridge_alphas": [
+    0.01,
+    0.022758459260747887,
+    0.05179474679231213,
+    0.11787686347935872,
+    0.2682695795279726,
+    0.6105402296585329,
+    1.3894954943731375,
+    3.1622776601683795,
+    7.196856730011521,
+    16.378937069540648,
+    37.27593720314942,
+    84.83428982440725,
+    193.06977288832496,
+    439.3970560760795,
+    1000.0
+   ],
+   "rf": {
+    "n_estimators": 100,
+    "min_samples_leaf": 3,
+    "random_state": 0,
+    "n_jobs": 1
+   },
+   "feature_sets": {
+    "S0": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min"
+    ],
+    "S1": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio"
+    ],
+    "S2": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn"
+    ],
+    "S3": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom"
+    ],
+    "S4": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a"
+    ],
+    "S5": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a",
+     "ece_a",
+     "ece_v",
+     "brier_a",
+     "brier_v",
+     "overconf_a",
+     "overconf_v"
+    ]
+   },
+   "validation_schemes": {
+    "LOCO": "leave one modality-quality condition out",
+    "LOSO": "leave one seed out",
+    "LODO": "leave one dataset out (UPMC-Food101 + external image-text datasets)"
+   },
+   "scaling_and_tuning": "inside the training groups only",
+   "metrics": [
+    "MAE",
+    "Spearman",
+    "Kendall",
+    "SignAcc"
+   ]
+  },
+  "decision_rule": {
+   "options": [
+    "unimodal (validation-best)",
+    "ensemble",
+    "fusion"
+   ],
+   "choice": "argmax of predicted gain minus family cost; unimodal if none is positive",
+   "regret": "best achievable test macro-F1 minus chosen option"
+  },
+  "episodes": {
+   "seeds": 2,
+   "noise_levels": [
+    0.0,
+    1.0,
+    2.0,
+    4.0
+   ],
+   "split": "official split (seeds vary initialisation and noise); random 60/20/20 for external datasets without an official split"
+  },
+  "training": {
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch": 256,
+   "max_epochs": 30,
+   "patience": 5,
+   "hidden": 1024,
+   "dropout": 0.3,
+   "optimizer": "AdamW",
+   "early_stopping": "validation macro-F1",
+   "fusion_methods": [
+    "logit_avg",
+    "weighted_logits",
+    "stacking",
+    "concat_mlp",
+    "gmu",
+    "cross_attn"
+   ],
+   "stacking": "softmax(a*z_text + b*z_image + c): scalar scales a, b and class bias c fitted by NLL on validation logits (3-fold cross-fitted on validation)"
+  },
+  "finetune": {
+   "run": true,
+   "text": "top-1 selected HF text encoder, all layers",
+   "image": "top-1 selected image encoder, last 4 blocks",
+   "epochs": 1,
+   "lr_text": 2e-05,
+   "lr_image": 1e-05,
+   "lr_head": 0.001,
+   "batch_text": 64,
+   "batch_image": 32,
+   "warmup": 0.06,
+   "loss": "same imbalance method",
+   "model_selection": "best validation macro-F1 epoch",
+   "train_split_only": true
+  },
+  "external": {
+   "datasets": [
+    "TMDB-Posters",
+    "CrisisMMD-Inf",
+    "Fashion-Usage"
+   ],
+   "max_n": 8000,
+   "seeds": 2,
+   "noise_levels": [
+    0.0,
+    1.0,
+    2.0,
+    4.0
+   ],
+   "min_class": 60,
+   "label_rule": "single-label: TMDB = first (primary) genre; CrisisMMD = informative; Fashion = usage",
+   "encoders": "the same frozen encoders selected on UPMC-Food101 validation (no re-selection)",
+   "transfer": "ETH Food-101 validation photos (same 101 classes, no text): UPMC-trained heads applied unchanged; photos with cosine >= dup_cosine to any UPMC photo removed",
+   "eth_per_class": 40
+  },
+  "literature": [
+   {
+    "model": "UniS-MMC (Zou et al., ACL Findings 2023)",
+    "encoders": "ViT + BERT",
+    "setting": "fine-tuned",
+    "accuracy": 0.947,
+    "source": "analysis docx [15]"
+   },
+   {
+    "model": "ME (reported in UniS-MMC)",
+    "encoders": "DenseNet + BERT",
+    "setting": "fine-tuned",
+    "accuracy": 0.946,
+    "source": "analysis docx [15]"
+   },
+   {
+    "model": "MBSD / MLA (BalanceBenchmark)",
+    "encoders": "benchmark encoders",
+    "setting": "fine-tuned",
+    "accuracy": 0.9316,
+    "source": "analysis docx [16]"
+   },
+   {
+    "model": "Batch augmentation + unimodal fine-tuning (2025)",
+    "encoders": "ViT + BERT",
+    "setting": "fine-tuned",
+    "accuracy": 0.9263,
+    "source": "arXiv:2505.06592 (verify)"
+   },
+   {
+    "model": "Early fusion BERT + InceptionV3 (Gallo et al. 2020)",
+    "encoders": "InceptionV3 + BERT",
+    "setting": "fine-tuned",
+    "accuracy": 0.925,
+    "source": "paperswithcode (verify)"
+   },
+   {
+    "model": "Baseline (BalanceBenchmark)",
+    "encoders": "benchmark encoders",
+    "setting": "fine-tuned",
+    "accuracy": 0.9165,
+    "source": "analysis docx [16]"
+   },
+   {
+    "model": "TMC (Han et al., ICLR 2021)",
+    "encoders": "pre-extracted features",
+    "setting": "frozen",
+    "accuracy": 0.913,
+    "source": "synthesis pdf [7]"
+   },
+   {
+    "model": "EDL feature fusion (in TMC)",
+    "encoders": "pre-extracted features",
+    "setting": "frozen",
+    "accuracy": 0.905,
+    "source": "synthesis pdf [7]"
+   },
+   {
+    "model": "Best single view EDL (in TMC)",
+    "encoders": "pre-extracted features",
+    "setting": "frozen",
+    "accuracy": 0.874,
+    "source": "synthesis pdf [7]"
+   },
+   {
+    "model": "Unimodal text BERT (in UniS-MMC)",
+    "encoders": "BERT",
+    "setting": "fine-tuned",
+    "accuracy": 0.868,
+    "source": "analysis docx [15]"
+   },
+   {
+    "model": "Unimodal image ViT (in UniS-MMC)",
+    "encoders": "ViT",
+    "setting": "fine-tuned",
+    "accuracy": 0.731,
+    "source": "analysis docx [15]"
+   }
+  ]
+ }
+}

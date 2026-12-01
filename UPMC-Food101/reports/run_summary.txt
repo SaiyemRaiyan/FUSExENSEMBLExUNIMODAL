@@ -1,0 +1,151 @@
+UPMC-Food101 v2: Fuse vs Ensemble vs Unimodal
+split: official (val = 10% of train) | episodes: 32 | seeds: 2 | noise levels: (0.0, 1.0, 2.0, 4.0)
+selected encoders: text=['clip-L14-text', 'bge-large-en-v1.5'] image=['siglip-so400m', 'clip-L14-image']
+
+Encoder probe (validation selection):
+modality           encoder  dim  val_macro_f1  val_acc  test_macro_f1  test_acc  ridge_lambda  ms_per_sample  params_M  probe_s  selected
+   image     siglip-so400m 1152        0.8290   0.8320         0.8318    0.8346         0.001        55.6679  428.2256   3.5463      True
+   image    clip-L14-image 1024        0.7806   0.7851         0.7791    0.7831         0.001        13.0711  303.9662   2.8004      True
+   image      dinov2-large 2048        0.7566   0.7611         0.7524    0.7574         0.001        12.3696  304.3686   9.2243     False
+   image     vit-B16-in21k  768        0.6340   0.6462         0.6400    0.6508         0.001         5.1046   86.3892   1.8871     False
+    text     clip-L14-text  768        0.8402   0.8414         0.8435    0.8451         0.001         0.4308  123.6503   1.8707      True
+    text bge-large-en-v1.5 1024        0.8328   0.8357         0.8401    0.8424         0.001         1.2710  335.1419  10.1565      True
+    text all-mpnet-base-v2  768        0.8275   0.8316         0.8349    0.8383         0.010         0.5217  109.4865   2.0499     False
+    text      roberta-base  768        0.7948   0.7988         0.8043    0.8074         0.010         0.4862  124.6456   3.2265     False
+
+Benchmark (all metrics):
+         method   family  val_macro_f1  accuracy  top5_acc  macro_f1  weighted_f1  balanced_acc  kappa    mcc  roc_auc_macro  mAP_macro  log_loss    ece  brier  accuracy_sd  macro_f1_sd
+           text unimodal        0.8603    0.8621    0.9052    0.8647       0.8660        0.8609 0.8607 0.8608         0.9886     0.8981    0.7365 0.0687 0.1821       0.0016       0.0002
+          image unimodal        0.8568    0.8526    0.9400    0.8519       0.8524        0.8518 0.8511 0.8511         0.9882     0.8913    0.7331 0.0651 0.2249       0.0014       0.0010
+      logit_avg ensemble        0.9448    0.9487    0.9885    0.9484       0.9487        0.9482 0.9482 0.9482         0.9988     0.9777    0.4077 0.1582 0.1350       0.0008       0.0010
+weighted_logits ensemble        0.9451    0.9492    0.9884    0.9490       0.9493        0.9487 0.9487 0.9487         0.9989     0.9779    0.4107 0.1591 0.1355       0.0016       0.0018
+       stacking ensemble        0.9466    0.9504    0.9891    0.9500       0.9504        0.9500 0.9499 0.9499         0.9989     0.9797    0.2152 0.0146 0.0775       0.0020       0.0022
+     concat_mlp   fusion        0.9527    0.9542    0.9864    0.9538       0.9542        0.9538 0.9537 0.9537         0.9982     0.9791    0.3144 0.1126 0.0933       0.0019       0.0018
+            gmu   fusion        0.9591    0.9614    0.9895    0.9611       0.9613        0.9611 0.9610 0.9610         0.9990     0.9839    0.2849 0.1133 0.0801       0.0007       0.0007
+     cross_attn   fusion        0.9581    0.9584    0.9887    0.9580       0.9583        0.9580 0.9579 0.9579         0.9988     0.9818    0.2811 0.1023 0.0802       0.0004       0.0004
+
+Final system: ensemble+fusion family (weighted, stacking, concat, GMU, xattn; all seeds)
+{"accuracy": 0.9634, "top5_acc": 0.9923, "macro_f1": 0.9631, "weighted_f1": 0.9633, "balanced_acc": 0.963, "macro_precision": 0.9634, "kappa": 0.963, "mcc": 0.963, "roc_auc_macro": 0.9993, "mAP_macro": 0.9866, "log_loss": 0.2625, "ece": 0.1113, "brier": 0.0777}
+accuracy CI: (0.9609955537946822, 0.9658390561718613) | Macro-F1 CI: (0.9606386270021406, 0.965464735341473)
+
+Comparison with published results:
+                                                                                                  model                                                           encoders             setting  accuracy                    source  macro_f1
+                                                               UniS-MMC (Zou et al., ACL Findings 2023)                                                         ViT + BERT          fine-tuned    0.9470        analysis docx [15]       NaN
+                                                                              ME (reported in UniS-MMC)                                                    DenseNet + BERT          fine-tuned    0.9460        analysis docx [15]       NaN
+                                                                          MBSD / MLA (BalanceBenchmark)                                                 benchmark encoders          fine-tuned    0.9316        analysis docx [16]       NaN
+                                                       Batch augmentation + unimodal fine-tuning (2025)                                                         ViT + BERT          fine-tuned    0.9263 arXiv:2505.06592 (verify)       NaN
+                                                    Early fusion BERT + InceptionV3 (Gallo et al. 2020)                                                 InceptionV3 + BERT          fine-tuned    0.9250   paperswithcode (verify)       NaN
+                                                                            Baseline (BalanceBenchmark)                                                 benchmark encoders          fine-tuned    0.9165        analysis docx [16]       NaN
+                                                                            TMC (Han et al., ICLR 2021)                                             pre-extracted features              frozen    0.9130         synthesis pdf [7]       NaN
+                                                                            EDL feature fusion (in TMC)                                             pre-extracted features              frozen    0.9050         synthesis pdf [7]       NaN
+                                                                          Best single view EDL (in TMC)                                             pre-extracted features              frozen    0.8740         synthesis pdf [7]       NaN
+                                                                       Unimodal text BERT (in UniS-MMC)                                                               BERT          fine-tuned    0.8680        analysis docx [15]       NaN
+                                                                       Unimodal image ViT (in UniS-MMC)                                                                ViT          fine-tuned    0.7310        analysis docx [15]       NaN
+OURS v2 final frozen system: ensemble+fusion family (weighted, stacking, concat, GMU, xattn; all seeds) clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image frozen (heads only)    0.9634             this notebook    0.9631
+                                                                           OURS v2 text (mean of seeds)                                  clip-L14-text + bge-large-en-v1.5 frozen (heads only)    0.8621             this notebook    0.8647
+                                                                          OURS v2 image (mean of seeds)                                     siglip-so400m + clip-L14-image frozen (heads only)    0.8526             this notebook    0.8519
+                                                                      OURS v2 logit_avg (mean of seeds) clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image frozen (heads only)    0.9487             this notebook    0.9484
+                                                                     OURS v2 concat_mlp (mean of seeds) clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image frozen (heads only)    0.9542             this notebook    0.9538
+                                                                            OURS v2 gmu (mean of seeds) clip-L14-text + bge-large-en-v1.5 + siglip-so400m + clip-L14-image frozen (heads only)    0.9614             this notebook    0.9611
+                                                                    OURS v1 encoders, best method (gmu)                                      RoBERTa-base + ViT-B/16-in21k frozen (heads only)    0.9201             this notebook    0.9194
+                                                                        OURS CLIP zero-shot photo+title                                                          CLIP-L/14       training-free    0.9065             this notebook    0.9028
+
+Clean-condition comparison:
+         method   family  MacroF1_mean  MacroF1_std  Acc_mean  mean_delta  ci95_low  ci95_high  p_ttest  p_wilcoxon
+           text unimodal        0.8648       0.0002    0.8621         NaN       NaN        NaN      NaN         NaN
+          image unimodal        0.8519       0.0010    0.8526         NaN       NaN        NaN      NaN         NaN
+      logit_avg ensemble        0.9484       0.0010    0.9487      0.0836    0.0723     0.0950   0.0068         0.5
+weighted_logits ensemble        0.9490       0.0018    0.9492      0.0842    0.0656     0.1028   0.0111         0.5
+       stacking ensemble        0.9501       0.0021    0.9505      0.0853    0.0641     0.1065   0.0125         0.5
+     concat_mlp   fusion        0.9538       0.0018    0.9542      0.0891    0.0754     0.1028   0.0077         0.5
+            gmu   fusion        0.9611       0.0007    0.9614      0.0963    0.0924     0.1003   0.0021         0.5
+     cross_attn   fusion        0.9580       0.0004    0.9584      0.0932    0.0919     0.0946   0.0007         0.5
+
+Family comparison by regime:
+                unimodal_F1  ensemble_F1  fusion_F1  unimodal_wins  ensemble_wins  fusion_wins
+regime                                                                                        
+both degraded         0.827        0.918      0.911            0.0          0.500        0.500
+clean                 0.865        0.949      0.958            0.0          0.000        1.000
+image degraded        0.865        0.935      0.936            0.0          0.333        0.667
+text degraded         0.852        0.938      0.932            0.0          0.667        0.333
+ALL episodes          0.841        0.927      0.923            0.0          0.469        0.531
+
+Decision quality (LOCO):
+scheme                            rule  mean_F1  mean_regret  family_acc
+  LOCO                          Oracle   0.9344       0.0000      0.8125
+  LOCO         Predicted gain ridge-S2   0.9335       0.0008      0.8125
+  LOCO         Predicted gain ridge-S0   0.9335       0.0008      0.9062
+  LOCO         Predicted gain ridge-S1   0.9334       0.0009      0.8438
+  LOCO         Predicted gain ridge-S5   0.9334       0.0010      0.8438
+  LOCO         Predicted gain ridge-S3   0.9333       0.0011      0.8750
+  LOCO         Predicted gain ridge-S4   0.9332       0.0011      0.8125
+  LOCO            Predicted gain rf-S4   0.9327       0.0016      0.7500
+  LOCO            Predicted gain rf-S2   0.9327       0.0016      0.7500
+  LOCO            Predicted gain rf-S3   0.9325       0.0019      0.7188
+  LOCO            Predicted gain rf-S5   0.9325       0.0019      0.7188
+  LOCO            Predicted gain rf-S1   0.9323       0.0020      0.7188
+  LOCO            Predicted gain rf-S0   0.9322       0.0022      0.6875
+  LOCO     Always ensemble (logit_avg)   0.9250       0.0093      0.4688
+  LOCO      Always fusion (concat_mlp)   0.9109       0.0234      0.5312
+  LOCO Acc-gap rule (gap<0.05 -> fuse)   0.8847       0.0497      0.3750
+  LOCO                 Always unimodal   0.8411       0.0932      0.0000
+
+LODO:
+   model feat_set    MAE  Spearman  Kendall  SignAcc  L1_MAE  L1_Spearman
+baseline     Mean 0.0424   -0.7809  -0.6348   0.6237  0.0386      -0.4217
+      rf       S0 0.0540   -0.0778   0.0115   0.6641  0.0527      -0.1574
+      rf       S1 0.0561   -0.1272  -0.0190   0.6510  0.0548      -0.2000
+      rf       S2 0.0521   -0.1661  -0.0742   0.6536  0.0487      -0.3583
+      rf       S3 0.0527   -0.1795  -0.0904   0.6536  0.0496      -0.3739
+      rf       S4 0.0464   -0.1884  -0.0945   0.6055  0.0445      -0.2861
+      rf       S5 0.0486   -0.1392  -0.0548   0.6159  0.0467      -0.2922
+   ridge       S0 0.0745   -0.0231   0.0237   0.5938  0.0650      -0.1922
+   ridge       S1 0.0734   -0.0088   0.0251   0.5990  0.0636      -0.1930
+   ridge       S2 0.0572   -0.0438   0.0133   0.6706  0.0544      -0.1130
+   ridge       S3 0.0795   -0.1021  -0.0176   0.5482  0.0757      -0.1530
+   ridge       S4 0.0744   -0.0217   0.0299   0.6120  0.0711       0.0426
+   ridge       S5 0.0909   -0.3079  -0.1483   0.5299  0.0900      -0.4148
+
+Transfer UPMC -> ETH Food-101:
+              method  eth_accuracy  eth_macro_f1  eth_top5  upmc_test_accuracy  transfer_gap_acc
+                text        0.0097        0.0002    0.0486              0.8621           -0.8524
+               image        0.8638        0.8795    0.9820              0.8526            0.0112
+          concat_mlp        0.8966        0.8934    0.9825              0.9542           -0.0576
+                 gmu        0.9004        0.9002    0.9818              0.9614           -0.0610
+          cross_attn        0.9065        0.9053    0.9828              0.9584           -0.0518
+           logit_avg        0.8606        0.8766    0.9818              0.9487           -0.0881
+CLIP zero-shot photo        0.9337        0.9335    0.9942              0.7610            0.1727
+
+Frozen design SHA-256: dbd5d928ef2c845a3fafd32558180443cf3ad718abcd5449e027ec7bc637b129 (unchanged after the run: True)
+
+Hypothesis verdicts (frozen criteria):
+      hypothesis                                                                             frozen_criterion                                        observed       verdict
+        H1 (RQ1)                              S0 beats mean-gain baseline: MAE gain >= 5% and Spearman >= 0.2                  MAE gain +75.4%, Spearman 0.95     SUPPORTED
+        H2 (RQ2)                                            S3 beats S0: MAE gain >= 5% and Wilcoxon p < 0.05                     MAE gain -22.0%, p=0.000335 NOT SUPPORTED
+        H3 (RQ3)                                            S4 beats S3: MAE gain >= 5% and Wilcoxon p < 0.05                     MAE gain -12.5%, p=5.17e-05 NOT SUPPORTED
+        H4 (RQ4)                                        predicted-gain selector top-1 >= best constant + 0.05                                  0.938 vs 0.719     SUPPORTED
+        H5 (RQ5)                                predicted-gain decisions have regret <= best baseline - 0.002                                0.0008 vs 0.0093     SUPPORTED
+  H6 (RQ2, LODO)                                      LODO: S3 beats S0, MAE gain >= 5% and Wilcoxon p < 0.05             MAE gain -6.7%, p=0.882, datasets=4 NOT SUPPORTED
+  H7 (benchmark) final frozen accuracy > best published frozen (0.9130) + ROPE and CI lower bound > published                       0.9634 (CI 0.9610-0.9658)     SUPPORTED
+ H8 (ablation c)                                                             fine-tuned vs frozen beyond ROPE                                         NOT RUN       NOT RUN
+H0 (descriptive)                        fusion/ensemble beats the best unimodal model beyond the ROPE (clean) 6/6 methods beneficial, 0 harmful, 0 equivalent     SUPPORTED
+
+Encoder lineage (frozen encoders):
+ role           encoder                                   model revision  dim  params_M                                                                            pretraining_data                                                objective  labels_used_in_pretraining                                                               contamination_risk  fine_tuned_on_target  trainable_params  frozen_verified  ms_per_sample  nan_rows
+ text      roberta-base                            roberta-base     None  768     124.6                      BookCorpus, English Wikipedia, CC-News, OpenWebText, Stories (~160 GB)              masked language modelling (self-supervised)                       False                                     low (generic web text; no food-class labels)                 False                 0             True           0.49         0
+ text all-mpnet-base-v2 sentence-transformers/all-mpnet-base-v2     None  768     109.5               ~1B sentence pairs (Reddit, S2ORC, WikiAnswers, StackExchange, MS MARCO, ...)                       contrastive sentence-pair training                       False             possible (web text pairs may include recipe titles; no class labels)                 False                 0             True           0.52         0
+ text bge-large-en-v1.5                  BAAI/bge-large-en-v1.5     None 1024     335.1                                                   large-scale web/text-pair corpora (C-MTP) RetroMAE pretraining + contrastive text-pair fine-tuning                        True                             possible (web text pairs; no UPMC labels documented)                 False                 0             True           1.27         0
+ text     clip-L14-text           openai/clip-vit-large-patch14     None  768     123.7                                                               WIT-400M web image-text pairs                         image-text contrastive (InfoNCE)                       False possible (web food photos with captions; CLIP reports Food-101 overlap analysis)                 False                 0             True           0.43         0
+image     vit-B16-in21k       google/vit-base-patch16-224-in21k     None  768      86.4                   ImageNet-21k (about 14M images, 21,843 classes, includes dish categories)                          supervised image classification                        True                                         moderate (ImageNet-21k has food classes)                 False                 0             True           5.10         0
+image    clip-L14-image           openai/clip-vit-large-patch14     None 1024     304.0                                                               WIT-400M web image-text pairs                         image-text contrastive (InfoNCE)                       False possible (web food photos with captions; CLIP reports Food-101 overlap analysis)                 False                 0             True          13.07         0
+image     siglip-so400m        google/siglip-so400m-patch14-384     None 1152     428.2                                                           WebLI (~10B web image-text pairs)                           image-text sigmoid contrastive                       False                                         possible (web food photos with captions)                 False                 0             True          55.67         0
+image      dinov2-large                   facebook/dinov2-large     None 2048     304.4 LVD-142M (web images curated by retrieval around curated datasets incl. ETH Food-101 train)               self-distillation (DINO + iBOT), no labels                       False       elevated (curation seeded with Food-101 train photos; no UPMC test labels)                 False                 0             True          12.37         0
+
+ROPE analysis (clean condition):
+regime          method   family  n_seeds  mean_delta  P_below_ROPE  P_in_ROPE  P_above_ROPE    verdict
+ clean       logit_avg ensemble        2       0.084         0.003      0.001         0.996 beneficial
+ clean weighted_logits ensemble        2       0.084         0.005      0.001         0.994 beneficial
+ clean        stacking ensemble        2       0.085         0.006      0.001         0.993 beneficial
+ clean      concat_mlp   fusion        2       0.089         0.003      0.001         0.996 beneficial
+ clean             gmu   fusion        2       0.096         0.001      0.000         0.999 beneficial
+ clean      cross_attn   fusion        2       0.093         0.000      0.000         1.000 beneficial

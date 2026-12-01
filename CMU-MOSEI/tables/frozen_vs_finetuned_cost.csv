@@ -1,0 +1,3 @@
+setting,gpu_minutes,trainable_encoder_params_M,note
+"frozen (standard split, 5 seeds)",55.35349033993223,0.0,one forward pass per segment through frozen text encoders; heads train in seconds
+"fine-tuned lexical encoder (standard split, 3 seeds)",72.2502979580734,559.892482,frozen extraction + end-to-end fine-tuning of the lexical encoder per seed

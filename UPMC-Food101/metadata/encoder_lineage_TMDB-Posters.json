@@ -1,0 +1,184 @@
+{
+ "clip-L14-text": {
+  "role": "text",
+  "key": "clip-L14-text",
+  "model_id": "openai/clip-vit-large-patch14",
+  "kind": "clip_text",
+  "feature_dim": 768,
+  "n_nan_rows": 0,
+  "feature_sha256": "b901eb8ac3e2896b983043b9433f0636e783239942fecebc1e00842533cd148e",
+  "data_sha256": "87f349aba33042b8ae8f9cc7f875be5793d64836e0e5ef90163e3c331c68e2b9",
+  "fine_tuned_on_target": false,
+  "uses_target_labels": false,
+  "revision": null,
+  "parameters_total": 123650304,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "e5514f489eb098554fec88c895502a9261a79f9fc526c3e20c8092c55addc4be",
+  "weights_sha256_after": "e5514f489eb098554fec88c895502a9261a79f9fc526c3e20c8092c55addc4be",
+  "frozen_verified": true,
+  "sec_per_sample": 0.0013675486613929522,
+  "precision": "fp16 autocast",
+  "pooling": "projected EOS embedding",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "CLIP ViT-L/14 (vision 304M, text 123M)",
+  "objective": "image-text contrastive (InfoNCE)",
+  "pretraining_data": "WIT-400M web image-text pairs",
+  "supervised_labels_used": false,
+  "food_contamination_risk": "possible (web food photos with captions; CLIP reports Food-101 overlap analysis)",
+  "preprocessing": {
+   "max_tokens": 77,
+   "chunks": 1,
+   "source": "TMDB-Posters text field (URLs removed, HTML decoded)"
+  },
+  "device": "cuda:0"
+ },
+ "bge-large-en-v1.5": {
+  "role": "text",
+  "key": "bge-large-en-v1.5",
+  "model_id": "BAAI/bge-large-en-v1.5",
+  "kind": "hf_cls",
+  "feature_dim": 1024,
+  "n_nan_rows": 0,
+  "feature_sha256": "6e77dda3e0bf065c26fcfb164c908e1a10a63a6a4840c3e2d65f16f79132b912",
+  "data_sha256": "87f349aba33042b8ae8f9cc7f875be5793d64836e0e5ef90163e3c331c68e2b9",
+  "fine_tuned_on_target": false,
+  "uses_target_labels": false,
+  "revision": null,
+  "parameters_total": 335141888,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "2541c614e3ad1fab5aaf530e13c72c66cd07ce129d76d8c2230bf08f79d34755",
+  "weights_sha256_after": "2541c614e3ad1fab5aaf530e13c72c66cd07ce129d76d8c2230bf08f79d34755",
+  "frozen_verified": true,
+  "sec_per_sample": 0.0022748533306242544,
+  "precision": "fp16 autocast",
+  "pooling": "CLS",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "BERT-large (24 layers, 1024-d)",
+  "objective": "RetroMAE pretraining + contrastive text-pair fine-tuning",
+  "pretraining_data": "large-scale web/text-pair corpora (C-MTP)",
+  "supervised_labels_used": true,
+  "food_contamination_risk": "possible (web text pairs; no UPMC labels documented)",
+  "preprocessing": {
+   "max_tokens": 64,
+   "chunks": null,
+   "source": "TMDB-Posters text field (URLs removed, HTML decoded)"
+  },
+  "device": "cuda:0"
+ },
+ "siglip-so400m": {
+  "role": "image",
+  "key": "siglip-so400m",
+  "model_id": "google/siglip-so400m-patch14-384",
+  "kind": "siglip_image",
+  "feature_dim": 1152,
+  "n_nan_rows": 0,
+  "feature_sha256": "0c3179e8f30487c4c1c08dba01591ea47b02dd875a3dbc8328854e400359107c",
+  "data_sha256": "87f349aba33042b8ae8f9cc7f875be5793d64836e0e5ef90163e3c331c68e2b9",
+  "fine_tuned_on_target": false,
+  "uses_target_labels": false,
+  "revision": null,
+  "parameters_total": 428225600,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "e420fdafd11095bac0665d3cb71e555336310cc773ba4df855d285a0b72dfdd1",
+  "weights_sha256_after": "e420fdafd11095bac0665d3cb71e555336310cc773ba4df855d285a0b72dfdd1",
+  "frozen_verified": true,
+  "sec_per_sample": 0.0626511981844399,
+  "precision": "fp16 autocast",
+  "pooling": "attention-pooling head",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "SigLIP So400m/14, 384 px",
+  "objective": "image-text sigmoid contrastive",
+  "pretraining_data": "WebLI (~10B web image-text pairs)",
+  "supervised_labels_used": false,
+  "food_contamination_risk": "possible (web food photos with captions)",
+  "preprocessing": {
+   "do_resize": true,
+   "size": {
+    "height": 384,
+    "width": 384
+   },
+   "crop_size": null,
+   "do_center_crop": null,
+   "image_mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "image_std": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "device": "cuda:1"
+ },
+ "clip-L14-image": {
+  "role": "image",
+  "key": "clip-L14-image",
+  "model_id": "openai/clip-vit-large-patch14",
+  "kind": "clip_image",
+  "feature_dim": 1024,
+  "n_nan_rows": 0,
+  "feature_sha256": "7c75879c49d8437c6dce66f02f8d5f17ae4099e6f82c82f908ed6ffd31048c1c",
+  "data_sha256": "87f349aba33042b8ae8f9cc7f875be5793d64836e0e5ef90163e3c331c68e2b9",
+  "fine_tuned_on_target": false,
+  "uses_target_labels": false,
+  "revision": null,
+  "parameters_total": 303966208,
+  "parameters_trainable": 0,
+  "eval_mode": true,
+  "weights_sha256_before": "fcff77a06269dde495309acfb122f5987368ef4598a78a2c120c20e056e00f4e",
+  "weights_sha256_after": "fcff77a06269dde495309acfb122f5987368ef4598a78a2c120c20e056e00f4e",
+  "frozen_verified": true,
+  "sec_per_sample": 0.014020034343884463,
+  "precision": "fp16 autocast",
+  "pooling": "pooled (post-LN CLS, pre-projection)",
+  "libraries": {
+   "torch": "2.11.0+cu130",
+   "transformers": "5.20.2",
+   "python": "3.13.16"
+  },
+  "architecture": "CLIP ViT-L/14 (vision 304M, text 123M)",
+  "objective": "image-text contrastive (InfoNCE)",
+  "pretraining_data": "WIT-400M web image-text pairs",
+  "supervised_labels_used": false,
+  "food_contamination_risk": "possible (web food photos with captions; CLIP reports Food-101 overlap analysis)",
+  "preprocessing": {
+   "do_resize": true,
+   "size": {
+    "shortest_edge": 224
+   },
+   "crop_size": {
+    "height": 224,
+    "width": 224
+   },
+   "do_center_crop": true,
+   "image_mean": [
+    0.48145466,
+    0.4578275,
+    0.40821073
+   ],
+   "image_std": [
+    0.26862954,
+    0.26130258,
+    0.27577711
+   ]
+  },
+  "device": "cuda:1"
+ }
+}
