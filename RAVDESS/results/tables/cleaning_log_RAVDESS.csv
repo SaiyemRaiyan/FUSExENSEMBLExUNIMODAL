@@ -1,9 +1,0 @@
-step,removed,remaining
-Keep clips with valid name AND paired audio+video,0,1440
-Remove corrupted/unreadable audio or video,0,1440
-Remove clips shorter than 0.5 s,0,1440
-Remove A/V length mismatch > 0.2 s,2,1438
-Remove exact duplicates (audio+video file hash),1,1437
-Remove clips that failed audio/video decoding,0,1437
-Remove near-copies (audio fingerprint + frame hash),0,1437
-Remove non-finite feature rows,0,1437
