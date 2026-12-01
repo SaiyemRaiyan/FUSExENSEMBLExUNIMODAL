@@ -1,0 +1,1 @@
+{"a_enc": "wavlm_large", "a_pool": "mid_ms", "v_enc": "clip", "v_pool": "dyn"}
