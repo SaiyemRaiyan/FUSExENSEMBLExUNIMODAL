@@ -64,19 +64,78 @@ The final output is a practical decision guide:
 
 # Datasets 
 
-This workspace contains four independent dataset analysis projects:
+This workspace contains six independent dataset analysis projects:
 
 - `CREMA-D`
-- `RAVEDESS`
+- `RAVDESS`
 - `CMU-MOSEI`
 - `CMU-MOSI`
 - `MM-IMDB`
 - `UPMC-Food101`
 
-Each project keeps executable research notebooks in `notebooks/`, reusable
-binary caches in `data/cache/`, and generated artifacts in categorized
-`results/` subfolders (`figures/`, `tables/`, `metadata/`, and `reports/`).
-See the README inside each project for dataset-specific notebook details.
+The projects use two main layouts. CREMA-D and RAVDESS keep their notebooks
+under `notebooks/` and generated outputs under `results/`. CMU-MOSI,
+CMU-MOSEI, MM-IMDB, and UPMC-Food101 keep their notebooks under `Code/` and
+generated artifacts in categorized folders.
+
+## 📁 Project Structure
+
+```text
+FUSExENSAMBLExUNIMODAL/
+├── README.md
+├── .gitignore
+├── "Initial Prototype"/
+│   ├── "Fuse, ensemble, or stay unimodal.pdf"
+│   └── information_fusion_pipeline.pdf
+├── CREMA-D/
+│   ├── notebooks/
+│   │   └── crema-d.ipynb
+│   └── results/
+│       ├── figures/
+│       ├── tables/
+│       └── reports/
+│           └── run_summary.txt
+├── RAVDESS/
+│   ├── notebooks/
+│   │   └── ravedess.ipynb
+│   └── results/
+│       ├── figures/
+│       ├── tables/
+│       └── reports/
+│           └── run_summary.txt
+├── CMU-MOSI/
+│   ├── Code/
+│   │   └── cmu-mosi-final-version.ipynb
+│   ├── figures/
+│   ├── tables/
+│   ├── metadata/
+│   └── reports/
+│       └── run_summary.txt
+├── CMU-MOSEI/
+│   ├── README.md
+│   ├── Code/
+│   │   └── "CMU-MOSEI updated.ipynb"
+│   ├── figures/
+│   ├── tables/
+│   └── metadata/
+├── MM-IMDB/
+│   ├── Code/
+│   │   └── mm-imdb-updated.ipynb
+│   ├── figures/
+│   ├── tables/
+│   ├── metadata/
+│   └── reports/
+│       └── run_summary.txt
+└── UPMC-Food101/
+    ├── README.md
+    ├── Code/
+    │   └── upmc-food101-updated.ipynb
+    ├── figures/
+    ├── tables/
+    ├── metadata/
+    └── reports/
+        └── run_summary.txt
+```
 
 ---
 
