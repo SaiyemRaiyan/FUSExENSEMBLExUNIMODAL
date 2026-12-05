@@ -1,0 +1,50 @@
+CREMA-D | selected {"a_enc": "wavlm_large", "a_pool": "mid_ms", "v_enc": "clip", "v_pool": "dyn"} | lr 0.0003 wd 0.0001 | frozen hash 50a05b1e3c4bc61934e4ce8734be1492fd822c83ec9f8d9455a7588033551633
+
+                                             step  removed  remaining
+Keep clips with valid name AND paired audio+video        0       7442
+       Remove corrupted/unreadable audio or video        0       7442
+                  Remove clips shorter than 0.5 s        0       7442
+               Remove A/V length mismatch > 0.2 s       78       7364
+              Remove exact duplicates (file hash)        0       7364
+  Remove clips that failed preprocessing/encoding        0       7364
+
+         method   family           WAR           UAR       MacroF1    WeightedF1         AUROC
+          audio unimodal 0.766 ± 0.032 0.768 ± 0.032 0.767 ± 0.032 0.766 ± 0.032 0.955 ± 0.012
+          video unimodal 0.677 ± 0.035 0.678 ± 0.034 0.672 ± 0.035 0.674 ± 0.035 0.919 ± 0.016
+      logit_avg ensemble 0.844 ± 0.031 0.846 ± 0.031 0.845 ± 0.031 0.845 ± 0.030 0.978 ± 0.007
+weighted_logits ensemble 0.846 ± 0.027 0.847 ± 0.027 0.846 ± 0.027 0.846 ± 0.026 0.978 ± 0.007
+       stacking ensemble 0.834 ± 0.022 0.835 ± 0.022 0.834 ± 0.021 0.833 ± 0.021 0.975 ± 0.006
+     concat_mlp   fusion 0.836 ± 0.028 0.837 ± 0.028 0.837 ± 0.028 0.837 ± 0.027 0.975 ± 0.008
+     cross_attn   fusion 0.826 ± 0.032 0.827 ± 0.031 0.826 ± 0.032 0.826 ± 0.031 0.972 ± 0.008
+    attn_fusion   fusion 0.821 ± 0.026 0.823 ± 0.026 0.821 ± 0.026 0.821 ± 0.026 0.970 ± 0.008
+        embrace   fusion 0.840 ± 0.030 0.841 ± 0.029 0.840 ± 0.030 0.840 ± 0.029 0.977 ± 0.008
+      seq_xattn   fusion 0.783 ± 0.038 0.784 ± 0.037 0.784 ± 0.036 0.784 ± 0.036 0.962 ± 0.013
+
+         method   family           WAR           UAR       MacroF1  pooled_WAR  pooled_UAR  pooled_MacroF1
+          audio unimodal 0.779 ± 0.015 0.781 ± 0.014 0.779 ± 0.015      0.7787      0.7810          0.7797
+          video unimodal 0.681 ± 0.024 0.680 ± 0.023 0.678 ± 0.024      0.6802      0.6798          0.6775
+      logit_avg ensemble 0.848 ± 0.022 0.849 ± 0.022 0.849 ± 0.022      0.8480      0.8491          0.8484
+weighted_logits ensemble 0.852 ± 0.021 0.854 ± 0.021 0.853 ± 0.021      0.8523      0.8536          0.8528
+       stacking ensemble 0.833 ± 0.019 0.834 ± 0.020 0.833 ± 0.019      0.8328      0.8338          0.8326
+     concat_mlp   fusion 0.843 ± 0.019 0.844 ± 0.018 0.843 ± 0.018      0.8423      0.8436          0.8427
+     cross_attn   fusion 0.828 ± 0.019 0.829 ± 0.018 0.827 ± 0.018      0.8274      0.8288          0.8275
+    attn_fusion   fusion 0.833 ± 0.020 0.834 ± 0.019 0.833 ± 0.019      0.8326      0.8338          0.8329
+        embrace   fusion 0.852 ± 0.020 0.854 ± 0.020 0.852 ± 0.020      0.8517      0.8533          0.8520
+      seq_xattn   fusion 0.808 ± 0.015 0.809 ± 0.015 0.808 ± 0.014      0.8078      0.8089          0.8084
+
+dataset       ref                                                               model       WAR                                                        note
+CREMA-D       [2]      frozen concat head: emotion2vec+ audio + EmoNet/MAE-DFER video 91.900000 contaminated audio encoder; 78.7 with the clean emotion2vec
+CREMA-D       [8]                                HiCMAE (fine-tuned audio-visual MAE) 84.900000                fine-tuned; split protocol not verified here
+CREMA-D       [3]              classification-ability boosting, ResNet18 from scratch 85.150000                         76.39 on an actor-independent split
+CREMA-D      [10]                                               cross-modal attention 84.570000                                                            
+CREMA-D       [7]                             clean-split heterogeneous deep ensemble 71.100000                     best clean-split result per SimBaMM [6]
+CREMA-D this work frozen wavlm_large|mid_ms + clip|dyn, best method = weighted_logits 85.225421                       actor-independent 5-fold CV, UAR 85.4
+CREMA-D this work                             best unimodal audio / video (pooled CV) 77.865291                                                            
+CREMA-D this work                          MFCC-CNN-BiLSTM (from scratch, audio only)       NaN                  macro-F1 0.514 on the seed splits (not CV)
+
+hypothesis                         frozen_criterion         observed       verdict
+        H1   MAE gain >= 5% and Spearman(L1) >= 0.2 +61.2%, rho 0.91     SUPPORTED
+        H2 S3 beats S0: MAE gain >= 5% and p < 0.05  +7.1%, p=0.0201     SUPPORTED
+        H3 S4 beats S3: MAE gain >= 5% and p < 0.05   -0.9%, p=0.693 NOT SUPPORTED
+        H4   selector top-1 >= best constant + 0.05   0.463 vs 0.263     SUPPORTED
+        H5          regret <= best baseline - 0.002 0.0053 vs 0.0179     SUPPORTED

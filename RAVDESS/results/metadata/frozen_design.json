@@ -1,0 +1,243 @@
+{
+ "sha256": "3b43d7eec439b0d68e855e1b014ae64d6fed202ce20e4c725f3bca5a720c6e1d",
+ "created_utc": "2026-11-30T23:53:55.052528Z",
+ "design": {
+  "version": "emotion-frozen-v1",
+  "dataset": "RAVDESS",
+  "classes": [
+   "neutral",
+   "calm",
+   "happy",
+   "sad",
+   "angry",
+   "fearful",
+   "disgust",
+   "surprised"
+  ],
+  "preprocessing": {
+   "apre": "trim",
+   "crop": "face",
+   "max_sec": 5.5,
+   "frames": 8
+  },
+  "hypotheses": {
+   "H1": "S0 predicts the gain better than the mean baseline (LOCO)",
+   "H2": "S3 beats S0 (LOCO MAE)",
+   "H3": "S4 beats S3 (LOCO MAE)",
+   "H4": "predicted-gain selector beats the best constant method choice",
+   "H5": "predicted-gain decisions have lower regret than accuracy-based rules and constants",
+   "H6": "S3 beats S0 on the unseen dataset (LODO, CREMA-D <-> RAVDESS)",
+   "H7": "ridge-S3 decisions beat the best training-chosen constant (LODO)"
+  },
+  "thresholds": {
+   "rope": 0.01,
+   "rope_prob": 0.95,
+   "benefit_eps": 0.01,
+   "cost_ens": 0.005,
+   "cost_fus": 0.01,
+   "alpha": 0.05,
+   "min_rel_mae_gain": 0.05,
+   "min_spearman": 0.2,
+   "min_selector_gain": 0.05,
+   "min_regret_gain": 0.002
+  },
+  "imbalance": {
+   "method": "class-weighted cross-entropy, train split only",
+   "resampling": "none (no SMOTE: oversampling before the split leaks)",
+   "metric": "macro-F1 (WAR/UAR also reported)"
+  },
+  "protocol": {
+   "splits": "actor-disjoint train/val/test; selection on validation only; test reported",
+   "cv": "actor-independent GroupKFold k=5",
+   "encoders": "frozen, SHA-256 fingerprints before/after extraction",
+   "leakage_policy": "no encoder fine-tuned on CREMA-D/RAVDESS emotion labels (emotion2vec+ excluded)"
+  },
+  "candidates": {
+   "audio": [
+    "wavlm",
+    "wavlm_large",
+    "hubert"
+   ],
+   "video": [
+    "clip",
+    "vitface",
+    "videomae",
+    "r3d18"
+   ],
+   "audio_pools": [
+    "last",
+    "mid",
+    "mid_ms",
+    "all_ms",
+    "cat"
+   ],
+   "video_pools": [
+    "p",
+    "p_ms",
+    "pp",
+    "ppm",
+    "dyn"
+   ]
+  },
+  "fusion": [
+   "concat_mlp",
+   "cross_attn",
+   "attn_fusion",
+   "embrace",
+   "seq_xattn"
+  ],
+  "predictors": {
+   "ridge_alphas": [
+    0.01,
+    0.022758459260747887,
+    0.05179474679231213,
+    0.11787686347935872,
+    0.2682695795279726,
+    0.6105402296585329,
+    1.3894954943731375,
+    3.1622776601683795,
+    7.196856730011521,
+    16.378937069540648,
+    37.27593720314942,
+    84.83428982440725,
+    193.06977288832496,
+    439.3970560760795,
+    1000.0
+   ],
+   "rf": {
+    "n_estimators": 100,
+    "min_samples_leaf": 3,
+    "random_state": 0,
+    "n_jobs": 1
+   },
+   "feature_sets": {
+    "S0": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min"
+    ],
+    "S1": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio"
+    ],
+    "S2": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn"
+    ],
+    "S3": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom"
+    ],
+    "S4": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a"
+    ],
+    "S5": [
+     "acc_a",
+     "acc_v",
+     "f1_a",
+     "f1_v",
+     "acc_gap",
+     "f1_gap",
+     "acc_max",
+     "acc_min",
+     "log_loss_ratio",
+     "pid_red",
+     "pid_uniq_a",
+     "pid_uniq_v",
+     "pid_syn",
+     "err_phi",
+     "err_q",
+     "kappa",
+     "disagreement",
+     "double_fault",
+     "oracle_headroom",
+     "auc_confa_errv",
+     "auc_confv_erra",
+     "auc_self_a",
+     "auc_self_v",
+     "rescue_a2v",
+     "rescue_v2a",
+     "ece_a",
+     "ece_v",
+     "brier_a",
+     "brier_v",
+     "overconf_a",
+     "overconf_v"
+    ]
+   }
+  },
+  "episodes": {
+   "seeds": 5,
+   "noise": [
+    0.0,
+    1.0,
+    2.0,
+    4.0
+   ]
+  }
+ }
+}

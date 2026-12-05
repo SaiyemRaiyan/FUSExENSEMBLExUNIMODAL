@@ -1,0 +1,7 @@
+dataset,ref,model,WAR,note
+RAVDESS,[9],MFCC-CNN-BiLSTM + ResNet3D-18 + MLP,96.06,SMOTE; folds not stated as actor-independent -> optimistic
+RAVDESS,[10],cross-modal attention + deep metric learning,89.25,
+RAVDESS,[11],"EmbraceNet + temporal LSTM, frozen extractors",88.11,UAR 88.56
+RAVDESS,this work,"frozen wavlm_large|cat + clip|dyn, best method = logit_avg",87.75226165622826,"actor-independent 5-fold CV, UAR 88.1"
+RAVDESS,this work,best unimodal audio / video (pooled CV),78.56645789839945,
+RAVDESS,this work,"MFCC-CNN-BiLSTM (from scratch, audio only)",,macro-F1 0.414 on the seed splits (not CV)

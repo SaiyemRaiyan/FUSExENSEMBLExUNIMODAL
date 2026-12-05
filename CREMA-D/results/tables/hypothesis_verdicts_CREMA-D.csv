@@ -1,0 +1,6 @@
+hypothesis,frozen_criterion,observed,verdict
+H1,MAE gain >= 5% and Spearman(L1) >= 0.2,"+61.2%, rho 0.91",SUPPORTED
+H2,S3 beats S0: MAE gain >= 5% and p < 0.05,"+7.1%, p=0.0201",SUPPORTED
+H3,S4 beats S3: MAE gain >= 5% and p < 0.05,"-0.9%, p=0.693",NOT SUPPORTED
+H4,selector top-1 >= best constant + 0.05,0.463 vs 0.263,SUPPORTED
+H5,regret <= best baseline - 0.002,0.0053 vs 0.0179,SUPPORTED

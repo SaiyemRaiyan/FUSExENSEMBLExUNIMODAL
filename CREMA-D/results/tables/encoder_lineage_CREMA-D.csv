@@ -1,0 +1,8 @@
+modality,encoder,model,params_M,trainable,frozen_verified,data,objective,emotion_labels,overlap
+audio,wavlm,microsoft/wavlm-base-plus,94.4,0,True,Libri-Light 60k h + GigaSpeech 10k h + VoxPopuli 24k h,self-supervised masked speech prediction,False,no CREMA-D/RAVDESS
+audio,wavlm_large,microsoft/wavlm-large,315.5,0,True,Libri-Light 60k h + GigaSpeech 10k h + VoxPopuli 24k h,self-supervised masked speech prediction,False,no CREMA-D/RAVDESS
+audio,hubert,facebook/hubert-base-ls960,94.4,0,True,LibriSpeech 960 h,self-supervised masked prediction,False,no
+video,clip,openai/clip-vit-base-patch16,85.8,0,True,400M web image-text pairs,contrastive image-text,False,unlikely
+video,vitface,trpakov/vit-face-expression,86.4,0,True,ImageNet-21k then FER2013,supervised facial-expression classification,True,FER2013 is external; EXPRESSION LABELS were used (flagged)
+video,videomae,MCG-NJU/videomae-base,86.2,0,True,Kinetics-400 (self-supervised masked video modelling),masked autoencoding; NOT MAE-DFER,False,no emotion data
+video,r3d18,torchvision:r3d_18 (Kinetics-400),33.2,0,True,Kinetics-400,supervised action recognition (action labels only),False,no emotion data

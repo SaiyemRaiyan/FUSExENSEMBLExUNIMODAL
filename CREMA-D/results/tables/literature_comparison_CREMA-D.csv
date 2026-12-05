@@ -1,0 +1,9 @@
+dataset,ref,model,WAR,note
+CREMA-D,[2],frozen concat head: emotion2vec+ audio + EmoNet/MAE-DFER video,91.9,contaminated audio encoder; 78.7 with the clean emotion2vec
+CREMA-D,[8],HiCMAE (fine-tuned audio-visual MAE),84.9,fine-tuned; split protocol not verified here
+CREMA-D,[3],"classification-ability boosting, ResNet18 from scratch",85.15,76.39 on an actor-independent split
+CREMA-D,[10],cross-modal attention,84.57,
+CREMA-D,[7],clean-split heterogeneous deep ensemble,71.1,best clean-split result per SimBaMM [6]
+CREMA-D,this work,"frozen wavlm_large|mid_ms + clip|dyn, best method = weighted_logits",85.22542096686584,"actor-independent 5-fold CV, UAR 85.4"
+CREMA-D,this work,best unimodal audio / video (pooled CV),77.86529060293319,
+CREMA-D,this work,"MFCC-CNN-BiLSTM (from scratch, audio only)",,macro-F1 0.514 on the seed splits (not CV)
