@@ -1,0 +1,26 @@
+% Indicative comparison with published results. Our values: CREMA-D/RAVDESS literature_comparison_*.csv (5-fold actor-independent CV),
+% MM-IMDB/tables/sota_comparison.csv and reports/run_summary.txt (H7 final system and CI), UPMC-Food101/tables/sota_comparison.csv,
+% zero_shot_clip.csv and reports/run_summary.txt. Published values are those reported in the cited papers.
+\begin{table}[pos=!tp]
+\caption{Indicative comparison with published results. Protocols, splits and encoders differ, so the comparison is not matched; it shows that the frozen-encoder heads studied here are competitive. $^\dagger$Pre-registered final system (H7), with its 95\% confidence interval.}
+\label{tab:published}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.08\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.17\columnwidth}@{}}
+\toprule
+Published system (setting) & Value & This study (frozen encoders) & Value\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{CREMA-D, accuracy (\%)}}\\
+AE/Embracement + LSTM \cite{salas2025multimodal} & 80.27 & Weighted logits, actor-independent 5-fold CV & 85.2\\
+\multicolumn{4}{@{}l}{\textit{RAVDESS, accuracy (\%)}}\\
+AE/Embracement + LSTM \cite{salas2025multimodal} & 88.11 & Logit averaging, actor-independent 5-fold CV & 87.8\\
+\multicolumn{4}{@{}l}{\textit{MM-IMDb, Macro-F1 (official split)}}\\
+GMU, frozen VGG-16 + word2vec \cite{arevalo2017gmu} & 0.541 & GMU head, 5 seeds & 0.665$\pm$0.004\\
+MMBT, fine-tuned \cite{kiela2019mmbt} & 0.616 & GMU, 5-seed ensemble$^\dagger$ & 0.678\newline[0.669, 0.685]\\
+\multicolumn{4}{@{}l}{\textit{UPMC-Food101, accuracy}}\\
+TMC, frozen features \cite{han2021trusted} & 0.913 & GMU head, 2 seeds & 0.961$\pm$0.001\\
+MMBT, fine-tuned \cite{kiela2019mmbt} & 0.921 & Combined final system$^\dagger$ & 0.963\newline[0.961, 0.966]\\
+UniS-MMC, fine-tuned \cite{zou2023unismmc} & 0.947 & CLIP zero-shot, no training & 0.906\\
+\bottomrule
+\end{tabular*}
+\end{table}

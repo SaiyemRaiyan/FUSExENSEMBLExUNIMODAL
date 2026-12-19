@@ -1,0 +1,22 @@
+% Positioning against the closest prior work, judged from the descriptions in Section 2.
+\begin{table}[pos=!tp]
+\caption{Positioning against the closest prior work. (a) the decision needs no trained fusion model; (b) unimodal, ensemble and fusion options are all compared; (c) more than one modality setting; (d) tested on held-out datasets; (e) decision regret reported. \cmark\ yes, \pmark\ partly, \xmark\ no; judged from the descriptions in Section~\ref{sec:related}.}
+\label{tab:positioning}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.43\columnwidth}ccccc@{}}
+\toprule
+Study & (a) & (b) & (c) & (d) & (e)\\
+\midrule
+Diversity measures \cite{kuncheva2003diversity} & \cmark & \xmark & \xmark & \xmark & \xmark\\
+PID interaction statistics \cite{liang2023pid} & \pmark & \xmark & \cmark & \xmark & \xmark\\
+Greedy modality selection \cite{he2024modality} & \pmark & \xmark & \cmark & \xmark & \xmark\\
+Synergistic Information Score \cite{richter2026beyond} & \pmark & \pmark & \xmark & \xmark & \xmark\\
+Re-evaluation of 19 methods \cite{rheude2026} & \xmark & \pmark & \cmark & \xmark & \xmark\\
+Deep unimodal ensembles \cite{burenko2026} & \pmark & \cmark & \cmark & \xmark & \xmark\\
+Oracle-headroom analysis \cite{hurt2026} & \cmark & \pmark & \xmark & \xmark & \xmark\\
+\midrule
+This study & \cmark & \cmark & \cmark & \cmark & \cmark\\
+\bottomrule
+\end{tabular*}
+\end{table}

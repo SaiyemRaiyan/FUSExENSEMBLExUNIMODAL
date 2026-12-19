@@ -1,0 +1,43 @@
+% Table 1 of the authors' Literature Review (generic wav2vec 2.0 background row removed; it remains cited in Section 2.2).
+\begin{table*}[pos=!tp]
+\caption{Summary of reviewed studies}
+\label{tab:literature}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}p{0.045\textwidth}p{0.04\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+Year & Ref. & Model / method & Key result & Main limitation\\
+\midrule
+2003 & \cite{kuncheva2003diversity} & Ten classifier-diversity measures & Tested in four experiments; a link to ensemble accuracy was proven only in special cases & Practical value remains doubtful\\
+2005 & \cite{brown2005diversity} & Taxonomy of diversity-creation methods & Survey with no accuracy figure & No multimodal data\\
+2014 & \cite{cao2014cremad} & CREMA-D dataset & 7,442 clips, 91 actors; human accuracy 40.9\% (audio), 58.2\% (video), 63.6\% (both) & Acted recordings\\
+2016 & \cite{zadeh2016mosi} & CMU-MOSI dataset & 2,199 opinion segments & Small scale\\
+2017 & \cite{guo2017calibration} & Temperature scaling & Calibration error cut from 9.19\% to 1.85\% (Birds, ResNet-50) & Tested on image and document classifiers only\\
+2017 & \cite{lakshminarayanan2017ensembles} & Deep ensembles & An ensemble of five networks gives well-calibrated uncertainty & Learning ensemble weights (stacking) left unexplored\\
+2018 & \cite{cruz2018dcs} & Review of dynamic classifier selection & Compares 18 techniques & Covers single-input classifiers only\\
+2018 & \cite{livingstone2018ravdess} & RAVDESS dataset & 7,356 recordings, 24 actors, 247 raters & Forced-choice ratings; investigators selected the stimuli\\
+2018 & \cite{zadeh2018mosei} & CMU-MOSEI and Dynamic Fusion Graph & 23,453 segments from 1,000 speakers & Describes interactions but does not forecast fusion gain\\
+2020 & \cite{wang2020hard} & Gradient-Blending & On Kinetics, audio + RGB scored 71.4\% against 72.6\% for RGB alone & A training-time fix, tested on video tasks\\
+2021 & \cite{huang2021provably} & Theory of multimodal vs. subset learning & Smaller population risk with more modalities & One technical condition unproven in general\\
+2021 & \cite{han2021trusted} & Trusted multi-view classification & Accuracy up about 7.6\% (PIE) and 14.8\% (Scene15) over the second-best models & Built on multi-view features, not audio-visual emotion\\
+2021 & \cite{liang2021multibench} & MultiBench benchmark & 15 datasets, 10 modalities, 20 tasks & Does not predict gain on a new dataset\\
+2022 & \cite{wu2022greedy} & Conditional learning-speed balancing & On Colored-and-gray-MNIST, 45.26\% (multimodal) against 99.14\% (best unimodal) & Only three datasets, none audio-visual emotion\\
+2022 & \cite{peng2022balanced} & OGM-GE gradient modulation & CREMA-D accuracy rose from 51.7\% to 61.9\% & Unimodal branches still fall short of the best standalone model\\
+2023 & \cite{liang2023pid} & PID-based interaction statistics & Top-3 models chosen with PID reach 95--100\% of the best accuracy & Estimators only approximate true interactions\\
+2023 & \cite{lu2023theory} & Generalisation bound & Gain of up to $O(\sqrt{n})$ & Assumes Lipschitz predictors, which is restrictive\\
+2023 & \cite{du2023unimodal} & Uni-Modal Ensemble and Teacher & 53.5\% against 50.6\% on VGG-Sound & The choice between the two needs knowledge of feature distributions\\
+2024 & \cite{he2024modality} & Greedy modality selection & Optimality guarantee; tested on 2 synthetic and 4 real datasets & Selects modalities; does not weigh ensembling or unimodal use\\
+2024 & \cite{tellamekala2024cold} & COLD Fusion & About 6\% average relative gain over the best fusion baseline & A dedicated fusion model must be trained first\\
+2024 & \cite{madaan2024i2m2} & Joint inter- and intra-modality model (I2M2) & Succeeds in over 30\% of cases where each unimodal expert fails & Model size grows with every added modality\\
+2025 & \cite{fang2025emoe} & EMOE (mixture of modality experts) & CMU-MOSEI: ACC7 54.1\%, ACC2 85.3\% (aligned) & Weights are learned in training, so the fusion decision comes after\\
+2025 & \cite{xu2025balancebench} & BalanceBenchmark & 17 imbalance methods on 7 datasets & Compares imbalance fixes only; does not ask whether to fuse\\
+2025 & \cite{salas2025multimodal} & Autoencoder / Embracement fusion with LSTM & 88.11\%, 86.75\%, 80.27\% (RAVDESS, SAVEE, CREMA-D) & A dominant visual cue was diluted on SAVEE\\
+2026 & \cite{kenneth2026} & Inverted Asymmetric Fusion & Fusion cut text-pathway accuracy from 74.9\% to 56.4\% & Needs the dominant modality to be known in advance\\
+2026 & \cite{rheude2026} & Re-evaluation of 19 multimodal methods & None showed strong evidence of gains over a simple baseline across 9 datasets & Early fusion and large-scale pre-training excluded\\
+2026 & \cite{richter2026beyond} & Synergistic Information Score & Ten fusion methods tested; a score at or below zero means the task is unimodal-sufficient & Developed on biological data\\
+2026 & \cite{hurt2026} & Oracle-headroom analysis & Headroom rose from +0.055 to +0.186; concatenation realised a fraction of 0.55 & Frozen encoders, studio recordings, three dataset cells\\
+2026 & \cite{burenko2026} & Deep ensembles of unimodal networks & Ahead of all late-fusion methods from ensemble size 6 & Synthetic data were class-aligned, not instance-aligned\\
+\bottomrule
+\end{tabular*}
+\end{table*}

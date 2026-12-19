@@ -1,0 +1,23 @@
+% Curated by hand from the configuration cells and model definitions of the six notebooks (CFG dictionaries, build_head, tuned_hparams_*.json,
+% selected_config_*.json, encoder_probe_selection.csv). No value is estimated.
+\begin{table*}[pos=!tp]
+\caption{Dataset-specific representations, heads and training settings as implemented in the six notebooks. All encoders are frozen; all heads are trained with AdamW and
+early stopping on validation Macro-F1. The three ensembles (logit averaging, weighted logits, stacking), the concat-MLP and pooled cross-attention exist for every dataset;
+the last column lists the stacking variant and the additional fusion networks. Candidate encoders and their validation scores are in Table~\ref{tab:encoders}.}
+\label{tab:arch}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.075\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}@{}}
+\toprule
+Dataset & Branch $a$ representation & Branch $b$ representation & Unimodal head and loss & Optimisation & Stacking variant; additional fusion networks\\
+\midrule
+CREMA-D & audio: WavLM-large \cite{chen2022wavlm}, middle layers, temporal mean and SD & video: CLIP ViT-B/16 \cite{radford2021clip} on face frames; frame mean, SD and (last $-$ first) & Linear--ReLU--Dropout(0.3)--Linear, hidden 128; class-weighted cross-entropy & lr $3\times10^{-4}$, wd $10^{-4}$ (tuned on validation); batch 32; $\le$30 epochs, patience 5 & logistic regression on validation logits; attention fusion, EmbraceNet, sequence cross-attention\\
+RAVDESS & audio: WavLM-large, four layers concatenated & video: CLIP ViT-B/16 on face frames; frame mean, SD and (last $-$ first) & as CREMA-D & lr $3\times10^{-4}$, wd $10^{-3}$ (tuned on validation); batch 32; $\le$30 epochs, patience 5 & as CREMA-D\\
+CMU-MOSI & speech: prosody, WavLM-large, Whisper-large-v3 encoder \cite{radford2023whisper}; Whisper transcript embedded with E5-large-v2 and SiEBERT \cite{hartmann2023siebert} & video: CLIP ViT-L/14 on 16 face frames, CLIP affect-prompt similarities, ViT-FER & as CREMA-D, on per-block whitened PCA features (fitted on the training split) & lr $10^{-3}$, wd $10^{-4}$; batch 32; $\le$30 epochs, patience 5 & logistic regression on validation logits; attention fusion\\
+CMU-MOSEI & speech: COVAREP, GloVe, multilingual-E5-large, SiEBERT, XLM-T (released features and transcripts) & video: Facet, OpenFace~2.0 (released features) & as CMU-MOSI & as CMU-MOSI & as CMU-MOSI\\
+MM-IMDb & text: BGE-large \cite{xiao2023cpack} and CLIP ViT-L/14 text, concatenated & image: SigLIP-so400m \cite{zhai2023siglip} and CLIP ViT-L/14 image, concatenated & Dropout(0.1)--Linear--GELU--Dropout(0.3)--Linear, hidden 512; per-genre binary cross-entropy, positive weight $\min(\mathrm{neg}/\mathrm{pos},10)$; per-genre thresholds tuned on validation & lr $10^{-3}$, wd $10^{-4}$; batch 128; $\le$40 epochs, patience 6 & per-genre logistic regression on the two logits, 3-fold cross-fitted; GMU\\
+UPMC-Food101 & text: CLIP ViT-L/14 text and BGE-large, concatenated & image: SigLIP-so400m and CLIP ViT-L/14 image, concatenated & as MM-IMDb with hidden 1{,}024; cross-entropy with class weights capped at 10 and label smoothing 0.1 & lr $10^{-3}$, wd $10^{-4}$; batch 256; $\le$30 epochs, patience 5 & calibrated logit stacking $\operatorname{softmax}(\alpha\mathbf{s}_a+\beta\mathbf{s}_b+\mathbf{c})$, 3-fold cross-fitted; GMU\\
+\bottomrule
+\end{tabular*}
+\end{table*}
