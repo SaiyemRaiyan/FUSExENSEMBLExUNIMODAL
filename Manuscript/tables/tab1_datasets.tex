@@ -1,0 +1,23 @@
+% Curated by hand from the notebook outputs of the repository (cleaning logs, split printouts, run summaries). No statistic is estimated.
+% CREMA-D: cleaning_log_CREMA-D.csv (7,442 -> 7,364; 78 A/V length mismatches). RAVDESS: cleaning_log_RAVDESS.csv (1,440 -> 1,437).
+% MOSI / MOSEI: notebook cells 2.x (segment counts, zero-label removal, seed-0 split). MM-IMDb / Food101: notebook split printouts.
+\begin{table*}[pos=!tp]
+\caption{Characteristics and configuration of the six datasets as used in the repository. Every dataset is analysed as two branches $a$ and $b$; for the
+tri-modal sentiment corpora the lexical view is grouped with the acoustic view into a speech branch. $N$: samples after cleaning. Episodes: seeds $\times$ 16 noise conditions.}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.085\textwidth}>{\raggedright\arraybackslash}p{0.125\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.185\textwidth}>{\raggedright\arraybackslash}p{0.065\textwidth}>{\raggedright\arraybackslash}p{0.065\textwidth}@{}}
+\toprule
+Dataset & Native modalities & Branches $a$ / $b$ as analysed & Task (classes) & $N$ after cleaning & Split protocol (train / val.\ / test) & Seeds (episodes) & Primary metric\\
+\midrule
+CREMA-D \cite{cao2014cremad} & audio, video & audio / video & acted emotion, single label (6) & 7{,}364 clips, 91 actors (78 of 7{,}442 removed: audio--video length mismatch) & actor-disjoint 60\,/\,20\,/\,20\,\%, re-drawn for every seed & 5 (80) & Macro-F1\\
+RAVDESS \cite{livingstone2018ravdess} & audio, video & audio / video & acted emotion, single label (8) & 1{,}437 speech clips, 24 actors (3 of 1{,}440 removed: 2 length mismatches, 1 duplicate) & actor-disjoint 60\,/\,20\,/\,20\,\%, re-drawn for every seed & 5 (80) & Macro-F1\\
+CMU-MOSI \cite{zadeh2016mosi} & audio, video, text & speech (acoustic + ASR text) / video & sentiment polarity (2) & 2{,}101 segments, 93 videos (duplicates and 92 zero-label segments removed) & video-disjoint, re-drawn for every seed (seed 0: 1{,}231\,/\,487\,/\,383) & 5 (80) & Macro-F1\\
+CMU-MOSEI \cite{zadeh2018mosei} & audio, video, text & speech (acoustic + words) / video & sentiment polarity (2) & 17{,}902 segments, 3{,}122 videos (duplicates and 4{,}929 zero-label segments removed) & video-disjoint, re-drawn for every seed (seed 0: 10{,}588\,/\,3{,}773\,/\,3{,}541) & 5 (80) & Macro-F1\\
+MM-IMDb \cite{arevalo2017gmu} & image, text & text (plot) / image (poster) & film genre, multi-label (23) & 25{,}955 films (4 duplicates removed) & official split 15{,}552\,/\,2{,}608\,/\,7{,}795, fixed for all seeds & 5 (80) & Macro-F1 over genres\\
+UPMC-Food101 \cite{wang2015food101} & image, text & text (page text) / image (photo) & recipe category, single label (101) & 88{,}490 pairs (1{,}144 duplicates and 1{,}054 train/dev copies of test pairs removed) & official split 59{,}179\,/\,6{,}595\,/\,22{,}716 (validation: stratified 10\,\% of official train) & 2 (32) & Macro-F1\\
+\bottomrule
+\end{tabular*}
+\end{table*}

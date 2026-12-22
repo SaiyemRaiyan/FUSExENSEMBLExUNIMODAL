@@ -1,0 +1,267 @@
+\documentclass[tikz,border=1.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{sfmath}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\begin{document}
+
+% ---------- palette: two accents only, everything else neutral ----------
+\definecolor{val}{RGB}{28,92,150}    % uses validation data only
+\definecolor{tst}{RGB}{190,90,26}    % uses test labels (targets / evaluation only)
+\definecolor{ink}{gray}{0.13}
+\definecolor{mid}{gray}{0.50}
+
+\tikzset{
+  x=1mm, y=1mm,
+  every node/.style={font=\fontsize{6.6}{7.6}\selectfont, text=ink, align=center, inner sep=0.8pt},
+  s5/.style={font=\fontsize{5.8}{6.7}\selectfont},
+  s4/.style={font=\fontsize{5.3}{6.1}\selectfont},
+  stg/.style={font=\fontsize{6.6}{7.4}\selectfont\bfseries, anchor=west, align=left},
+  box/.style={draw=ink!65, line width=0.4pt, rounded corners=0.7pt, fill=white, inner sep=1.3pt},
+  vbox/.style={box, draw=val, fill=val!5},
+  tbox/.style={box, draw=tst, fill=tst!5},
+  lane/.style={dashed, dash pattern=on 1.6pt off 1.1pt, line width=0.45pt, rounded corners=2.2pt},
+  arr/.style={-{Stealth[length=1.35mm,width=1.0mm]}, line width=0.5pt, draw=ink!75},
+  varr/.style={arr, draw=val},
+  tarr/.style={arr, draw=tst},
+  darr/.style={arr, dashed, dash pattern=on 1.3pt off 0.9pt, draw=mid, line width=0.45pt},
+  plain/.style={line width=0.5pt, draw=ink!75},
+}
+
+\begin{tikzpicture}
+
+% ============================== stage headers ==============================
+\node[stg] at (0.0,84)   {1\;\;Data and degradation};
+\node[stg] at (37.5,84)  {2\;\;Unimodal heads};
+\node[stg] at (62.5,84)  {3\;\;Two views of one episode};
+\node[stg] at (108.5,84) {4\;\;Forecasting};
+\node[stg] at (146.5,84) {5\;\;Decision};
+\draw[ink!45, line width=0.3pt] (0,81.8)--(176,81.8);
+
+% ============================== STAGE 1 ====================================
+% branch a: waveform -> frozen encoder -> (+noise) -> degraded features
+\begin{scope}[shift={(1.2,73)}]
+  \foreach \xx/\hh in {0/1.2,1.1/3.0,2.2/1.8,3.3/4.4,4.4/2.4,5.5/3.6,6.6/1.4} {
+    \draw[ink, line width=0.55pt, line cap=round] (\xx,-\hh/2)--(\xx,\hh/2);}
+\end{scope}
+% branch b: image icon
+\begin{scope}[shift={(1.0,59)}]
+  \draw[ink, line width=0.45pt, rounded corners=0.4pt] (0,-2.6) rectangle (7.2,2.6);
+  \fill[ink!55] (0.7,-2.0)--(2.6,0.9)--(4.0,-1.0)--(5.0,0.2)--(6.5,-2.0)--cycle;
+  \fill[ink!55] (5.3,1.5) circle (0.55);
+\end{scope}
+\node[s5, text=mid] at (4.6,68.2) {branch $a$};
+\node[s5, text=mid] at (4.6,54.2) {branch $b$};
+
+\foreach \yy/\nm in {73/a, 59/b} {
+  \draw[arr] (9.3,\yy)--(10.6,\yy);
+  \node[box, fill=black!6, minimum width=12.2mm, minimum height=8mm] (enc\nm) at (16.8,\yy) {frozen\\[-0.5pt]encoder};
+  \draw[arr] (22.9,\yy)--(25.3,\yy);
+  \draw[ink!70, line width=0.45pt, fill=white] (27.1,\yy) circle (1.8);
+  \draw[ink!70, line width=0.45pt] (25.9,\yy)--(28.3,\yy) (27.1,\yy-1.2)--(27.1,\yy+1.2);
+}
+\node[s5] (na) at (27.1,78.0) {$\sigma_a\boldsymbol\varepsilon$};
+\node[s5] (nb) at (27.1,66.3) {$\sigma_b\boldsymbol\varepsilon$};
+\draw[arr] (na.south)--(27.1,74.9);
+\draw[arr] (nb.south)--(27.1,60.9);
+\draw[arr] (28.9,73)--(37.8,73);
+\draw[arr] (28.9,59)--(37.8,59);
+\node[s5] at (33.4,75.0) {$\tilde{\mathbf x}_a$};
+\node[s5] at (33.4,61.0) {$\tilde{\mathbf x}_b$};
+
+% degradation grid (4 x 4), darker = noisier, clean cell outlined
+\node[s5, text=ink] at (19.0,48.6) {controlled degradation grid};
+\foreach \i/\sa in {0/0,1/1,2/2,3/4} {
+  \foreach \j/\sb in {0/0,1/1,2/2,3/4} {
+    \pgfmathsetmacro{\sh}{5+9*(\i+\j)}
+    \fill[black!\sh] (9+5*\i,22+5*\j) rectangle ++(5,5);
+  }
+  \node[s4, text=mid] at (11.5+5*\i,20.3) {\sa};
+  \node[s4, text=mid] at (7.4,24.5+5*\i) {\sa};
+}
+\draw[white, line width=0.45pt] (14,22)--(14,42) (19,22)--(19,42) (24,22)--(24,42)
+                                 (9,27)--(29,27) (9,32)--(29,32) (9,37)--(29,37);
+\draw[ink, line width=0.9pt] (9,22) rectangle (14,27);
+\node[s5] at (19,17.6) {$\sigma_a$};
+\node[s5] at (4.3,32) {$\sigma_b$};
+\node[s4, text=ink] at (3.4,22.6) {clean}; \draw[arr, line width=0.35pt] (5.6,22.6)--(8.7,22.6);
+\node[s5, text=ink] at (19,13.0) {16 conditions $\times$ 2--5 seeds};
+\node[s5, text=ink] at (19,10.0) {$\Rightarrow$ 432 episodes};
+
+\node[s4, text=mid, align=left, anchor=south west] at (0.3,0.2)
+  {A--V: CREMA-D, RAVDESS\\[-0.3pt]speech--video: MOSI, MOSEI\\[-0.3pt]image--text: MM-IMDb, Food101};
+
+% ============================== STAGE 2 ====================================
+\foreach \yy/\nm in {73/a, 59/b} {
+  \node[box, minimum width=18.2mm, minimum height=11.2mm, inner sep=0pt] (head\nm) at (47.2,\yy) {};
+  \node[s5, anchor=west] at (38.7,\yy) {$f_\nm$};
+  % tiny 3-4-2 MLP glyph
+  \foreach \c/\n/\xx in {0/3/44.0, 1/4/48.2, 2/2/52.4} {
+    \foreach \k in {1,...,\n} {
+      \pgfmathsetmacro{\py}{\yy+(\k-(\n+1)/2)*2.1}
+      \coordinate (m\nm-\c-\k) at (\xx,\py);
+    }
+  }
+  \foreach \k in {1,2,3} {\foreach \l in {1,2,3,4} {\draw[ink!35, line width=0.2pt] (m\nm-0-\k)--(m\nm-1-\l);}}
+  \foreach \k in {1,2,3,4} {\foreach \l in {1,2} {\draw[ink!35, line width=0.2pt] (m\nm-1-\k)--(m\nm-2-\l);}}
+  \foreach \c/\n in {0/3,1/4,2/2} {\foreach \k in {1,...,\n} {\fill[ink!80] (m\nm-\c-\k) circle (0.55);}}
+}
+\draw[plain] (56.3,73)--(59.3,73);
+\draw[plain] (56.3,59)--(59.3,59);
+\node[s5] at (57.8,75.0) {$s_a$};
+\node[s5] at (57.8,61.0) {$s_b$};
+
+\node[s5, text=mid] at (47.2,50.0) {one hidden layer, trained on\\[-0.3pt]train split, early stop on val.};
+\node[s5, text=mid] at (47.2,44.8) {stay-unimodal option};
+\node[box, minimum width=18.2mm, minimum height=9mm] (ubox) at (47.2,38.4) {$u=\arg\max_k$\\[-0.2pt]$\mathrm{F1}_{\mathrm{val}}(f_k)$};
+
+% ============================== STAGE 3 ====================================
+% logits bus
+\draw[plain] (59.3,73)--(59.3,34.6);
+\fill[ink!75] (59.3,66) circle (0.5) (59.3,34.6) circle (0.5);
+\draw[arr] (59.3,66)--(62.4,66);
+\draw[arr] (59.3,34.6)--(64.6,34.6);
+
+% ---- validation lane ----
+\draw[lane, draw=val, fill=val!2.5] (62.2,47) rectangle (104.2,80.2);
+\node[s5, anchor=north west, text=val, align=left, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (63.4,79.6) {Validation split\;\textnormal{\normalfont\fontsize{5}{6}\selectfont (no test label)}};
+
+% joint-error contingency glyph (e = 0 correct, e = 1 wrong)
+\begin{scope}[shift={(69.5,52.6)}]
+  \fill[val!9]  (6.2,0) rectangle (12.4,5.4);
+  \fill[val!9]  (0,5.4) rectangle (6.2,10.8);
+  \fill[val!30] (6.2,0) rectangle (12.4,5.4);
+  \draw[val!70, line width=0.35pt] (0,0) rectangle (12.4,10.8) (6.2,0)--(6.2,10.8) (0,5.4)--(12.4,5.4);
+  \node[s5] at (3.1,8.1)   {$n_{00}$};
+  \node[s5] at (9.3,8.1)   {$n_{01}$};
+  \node[s5] at (3.1,2.7)   {$n_{10}$};
+  \node[s5] at (9.3,2.7)   {$n_{11}$};
+  \node[s4, text=mid] at (3.1,11.9)  {right};
+  \node[s4, text=mid] at (9.3,11.9)  {wrong};
+  \node[s5] at (6.2,14.4) {$f_b$};
+  \node[s4, text=mid, rotate=90] at (-1.7,8.1)  {right};
+  \node[s4, text=mid, rotate=90] at (-1.7,2.7)  {wrong};
+  \node[s5] at (-4.2,5.4) {$f_a$};
+\end{scope}
+\node[s4, text=mid] at (75.7,49.4) {joint errors on validation};
+
+% diagnostic families
+\node[s5, anchor=north west, align=left, text=val, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (86.0,73.8) {$\mathbf z$ = S0--S5};
+\node[s5, anchor=north west, align=left] at (86.0,69.6)
+  {\textcolor{val}{\rule{0.9mm}{0.9mm}}\,accuracy gap\\[0.8pt]
+   \textcolor{val}{\rule{0.9mm}{0.9mm}}\,error dependence\\[0.8pt]
+   \textcolor{val}{\rule{0.9mm}{0.9mm}}\,PID synergy\\[0.8pt]
+   \textcolor{val}{\rule{0.9mm}{0.9mm}}\,rescue, calibration};
+
+% ---- test lane ----
+\draw[lane, draw=tst, fill=tst!2.5] (62.2,10) rectangle (104.2,44);
+\node[s5, anchor=north west, text=tst, align=left, font=\fontsize{5.6}{6.4}\selectfont\bfseries] at (63.4,43.4) {Test split\;\textnormal{\normalfont\fontsize{5}{6}\selectfont (targets only)}};
+
+\node[tbox, s5, text width=17.2mm, minimum height=11.6mm] (ens) at (73.9,34.6)
+  {\textbf{Ensembles}\\[-0.3pt]logit avg., weighted,\\[-0.3pt]stacking\\[-0.3pt]\textit{no new network}};
+\node[tbox, s5, text width=17.2mm, minimum height=11.8mm] (fus) at (73.9,19.9)
+  {\textbf{Fusion networks}\\[-0.3pt]concat-MLP, GMU,\\[-0.3pt]cross-attn., attention,\\[-0.3pt]EmbraceNet};
+
+% features (dashed) reach the fusion networks, logits reach the ensembles
+\draw[darr] (34.0,59)--(34.0,19.9)--(64.6,19.9);
+\fill[mid] (34.0,59) circle (0.45);
+\node[s4, text=mid, fill=white, inner sep=0.5pt] at (46.0,21.9) {features $\tilde{\mathbf x}_a,\tilde{\mathbf x}_b$};
+
+% bracket and gain definition
+\draw[plain] (82.6,34.6)--(84.4,34.6)--(84.4,19.9)--(82.6,19.9);
+\draw[arr] (84.4,27.3)--(86.4,27.3);
+\node[tbox, s5, minimum width=16.4mm, minimum height=11mm] at (95.3,27.3) {test gain\\[0.2pt]$\Delta_m=\mathrm{F1}(m)$\\[0.2pt]$-\max_k\mathrm{F1}(f_k)$};
+
+% ROPE glyph
+\begin{scope}[shift={(86.2,0)}]
+  \fill[tst!18] (5.2,14.0) rectangle (11.0,17.6);
+  \draw[tst!80, line width=0.3pt] (5.2,14.0) rectangle (11.0,17.6);
+  \draw[ink!70, line width=0.4pt] (0.4,15.8)--(16.4,15.8);
+  \fill[tst] (1.9,15.8) circle (0.75);
+  \draw[tst, fill=white, line width=0.45pt] (8.1,15.8) circle (0.75);
+  \fill[tst] (14.6,15.8) circle (0.75);
+  \node[s4, text=mid] at (1.9,12.9) {harm.};
+  \node[s4, text=mid] at (8.1,12.9) {equiv.};
+  \node[s4, text=mid] at (14.6,12.9) {benef.};
+  \node[s4, text=tst] at (8.1,19.4) {ROPE $\pm1$ pt};
+\end{scope}
+
+% ============================== STAGE 4 ====================================
+% join: validation diagnostics and test gains are paired per episode
+\draw[plain, draw=val] (104.2,66)--(107.0,66);
+\draw[plain, draw=tst] (104.2,27.3)--(107.0,27.3)--(107.0,66);
+\fill[ink] (107.0,66) circle (0.55);
+\draw[arr] (107.0,66)--(110.2,66);
+
+% episode table
+\begin{scope}[shift={(110.4,0)}]
+  \fill[val!14] (0,58.5) rectangle (14.8,75.5);
+  \fill[tst!14] (14.8,58.5) rectangle (30.6,75.5);
+  \fill[val!28] (0,71.5) rectangle (14.8,75.5);
+  \fill[tst!28] (14.8,71.5) rectangle (30.6,75.5);
+  \draw[ink!55, line width=0.35pt] (0,58.5) rectangle (30.6,75.5) (14.8,58.5)--(14.8,75.5) (0,71.5)--(30.6,71.5);
+  \foreach \yy in {67.25,63.0} {\draw[ink!30, line width=0.25pt] (0,\yy)--(30.6,\yy);}
+  \node[s5, text=val] at (7.4,73.5) {$\mathbf z$};
+  \node[s5, text=tst] at (22.7,73.5) {$\Delta_1,\ldots,\Delta_M$};
+  \foreach \yy in {69.4,65.1,60.8} {
+    \foreach \xx in {3,6.4,9.8,13} {\fill[val!60] (\xx-0.9,\yy-0.35) rectangle (\xx+0.9,\yy+0.35);}
+    \foreach \xx in {18,22.4,26.8} {\fill[tst!60] (\xx-1.2,\yy-0.35) rectangle (\xx+1.2,\yy+0.35);}
+  }
+  \node[s4, text=mid] at (15.3,56.2) {one row per $(d,\text{seed},\sigma_a,\sigma_b)$};
+\end{scope}
+
+% regressors
+\draw[varr] (125.7,55.0)--(125.7,52.4);
+\node[vbox, s5, minimum width=30.6mm, minimum height=11.2mm] (reg) at (125.7,46.6) {$g_m:\ \mathbf z\mapsto\hat\Delta_m$\\[0.3pt]\textcolor{mid}{mean-gain $\cdot$ ridge $\cdot$ random forest}\\[0pt]\textcolor{mid}{one per method and feature set}};
+
+% hold-out schemes: leave-one-dataset-out glyph
+\draw[arr] (125.7,41.0)--(125.7,38.3);
+\node[s5] at (125.7,36.2) {leave-one-dataset-out};
+\foreach \i in {0,...,5} {
+  \foreach \j in {0,...,5} {
+    \ifnum\i=\j
+      \draw[ink, fill=white, line width=0.55pt] (115.6+3.1*\j,15.3+3.1*\i) rectangle ++(3.1,3.1);
+    \else
+      \fill[black!22] (115.6+3.1*\j,15.3+3.1*\i) rectangle ++(3.1,3.1);
+      \draw[white, line width=0.3pt] (115.6+3.1*\j,15.3+3.1*\i) rectangle ++(3.1,3.1);
+    \fi
+  }
+}
+\node[s4, text=mid] at (125.0,12.8) {6 datasets $\times$ 6 folds};
+\node[s4, text=mid, anchor=west, align=left] at (135.2,28.4) {\tikz[baseline=-0.5ex]\fill[black!22] (0,0) rectangle (1.6,1.6);\,train};
+\node[s4, text=mid, anchor=west, align=left] at (135.2,25.0) {\tikz[baseline=-0.5ex]\draw[ink,line width=0.45pt] (0,0) rectangle (1.6,1.6);\,held out};
+\node[s4, text=mid] at (125.7,9.6) {within a dataset: also leave-one-};
+\node[s4, text=mid] at (125.7,7.2) {condition / leave-one-seed-out};
+
+% forecasts go to the decision rule
+\draw[varr] (141.0,46.6)--(143.6,46.6)--(143.6,68.0)--(147.6,68.0);
+\node[s5, text=val, fill=white, inner sep=0.4pt] at (143.6,57.0) {$\hat\Delta_m$};
+
+% ============================== STAGE 5 ====================================
+\node[vbox, s5, minimum width=29.4mm, minimum height=15.2mm] (rule) at (161.7,68.0)
+  {$m^\star=\arg\max_m\,(\hat\Delta_m-c_m)$\\[0.6pt]if max $\le 0$: stay with $u$\\[0.6pt]\textcolor{mid}{$c_{\mathrm{ens}}{=}0.5$ pt, $c_{\mathrm{fus}}{=}1.0$ pt}};
+
+\draw[plain] (148.4,60.4)--(148.4,26.0);
+\foreach \yy in {50.0,38.0,26.0} {\draw[arr] (148.4,\yy)--(150.2,\yy);}
+\node[box, s5, minimum width=21.0mm, minimum height=8.6mm] (o1) at (161.0,50.0) {\textbf{Unimodal}\\[-0.2pt]validation-best $u$};
+\node[box, s5, minimum width=21.0mm, minimum height=8.6mm] (o2) at (161.0,38.0) {\textbf{Ensemble}\\[-0.2pt]reuses the two heads};
+\node[box, s5, minimum width=21.0mm, minimum height=8.6mm] (o3) at (161.0,26.0) {\textbf{Fusion}\\[-0.2pt]trained only if chosen};
+\draw[plain] (171.5,50.0)--(174.6,50.0) (171.5,38.0)--(174.6,38.0) (171.5,26.0)--(174.6,26.0);
+\draw[plain] (174.6,50.0)--(174.6,9.6);
+\draw[arr] (174.6,9.6)--(171.6,9.6);
+\node[tbox, s5, minimum width=24.8mm, minimum height=10.2mm, anchor=east] at (171.6,9.6)
+  {\textbf{regret}\\[-0.2pt]best option $-$ $m^\star$\\[-0.2pt]\textcolor{mid}{on test Macro-F1}};
+
+% ============================== legend =====================================
+\begin{scope}[shift={(60,0.2)}]
+  \draw[val, line width=1.1pt] (0,1.5)--(5,1.5);
+  \node[s4, anchor=west, text=ink] at (5.8,1.5) {uses validation data only};
+  \draw[tst, line width=1.1pt] (31,1.5)--(36,1.5);
+  \node[s4, anchor=west, text=ink] at (36.8,1.5) {uses test labels (targets and evaluation only)};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

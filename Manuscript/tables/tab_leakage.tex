@@ -1,0 +1,23 @@
+% Leakage and validity audit, written from the notebooks and the analysis scripts.
+\begin{table}[pos=!tp]
+\caption{Leakage and validity audit. \cmark: closed by design; \pmark: open, handled in the analysis.}
+\label{tab:leakage}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.03\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.6\columnwidth}@{}}
+\toprule
+ & Risk & Safeguard or how it is handled\\
+\midrule
+\cmark & Test labels in the predictor inputs & Diagnostics use validation predictions only; the target $\Dgain_m$ uses the test split. Taking the test-best branch as reference only makes $\Dgain_m$ conservative.\\
+\cmark & Preprocessing fitted on test data & Encoder choice, PCA, standardisation, the weight $w$, the stacking parameters and the MM-IMDb thresholds use training or validation data of the same dataset.\\
+\cmark & Held-out dataset seen in LODO & In every fold the regressors and the constant baseline see no episode of the held-out dataset.\\
+\cmark & Duplicates across splits & Exact duplicates removed; 1{,}054 UPMC-Food101 train/dev copies of test pairs removed (Section~\ref{sec:prep}).\\
+\cmark & Design changed after results & Designs are hashed (SHA-256) before the run, and re-checked after it on four datasets; the two amendments (MOSI, MOSEI) are logged and their verdicts are confirmatory only for the amended designs.\\
+\pmark & Folds that share data & LOCO folds share seeds and splits, so LOCO is an optimistic bound; image--text LOSO folds share one test set. LOSO and LODO are reported as well.\\
+\pmark & Scale shift between datasets & Multi-label MM-IMDb diagnostics lie on another scale, which a linear model can extrapolate badly; both ridge and a forest are reported.\\
+\pmark & Encoder pretraining overlap & SiEBERT, XLM-T and the FER-tuned ViT carry affect labels from other corpora and are flagged in the lineage table.\\
+\pmark & Dependent episodes in tests & Episode-level Wilcoxon $p$-values are reported but not relied on; cross-dataset tests use the dataset as the unit ($n=6$).\\
+\bottomrule
+\end{tabular*}
+\end{table}

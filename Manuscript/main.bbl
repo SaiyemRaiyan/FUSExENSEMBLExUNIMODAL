@@ -1,0 +1,328 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{liang2024foundations}
+P.~P. Liang, A.~Zadeh, L.-P. Morency, Foundations and trends in multimodal
+  machine learning: Principles, challenges, and open questions, ACM Computing
+  Surveys 56~(10) (2024) 1--42, art. no. 264.
+\newblock \href {https://doi.org/10.1145/3656580} {\path{doi:10.1145/3656580}}.
+
+\bibitem{poria2017review}
+S.~Poria, E.~Cambria, R.~Bajpai, A.~Hussain, A review of affective computing:
+  From unimodal analysis to multimodal fusion, Information Fusion 37 (2017)
+  98--125.
+\newblock \href {https://doi.org/10.1016/j.inffus.2017.02.003}
+  {\path{doi:10.1016/j.inffus.2017.02.003}}.
+
+\bibitem{burenko2026}
+I.~Burenko, D.~Vetrov, Beyond modality fusion: Deep ensembles for multimodal
+  classification, in: Advances in Neural Information Processing Systems
+  (NeurIPS), 2026, arXiv:2607.05019.
+\newblock \href {https://doi.org/10.48550/arXiv.2607.05019}
+  {\path{doi:10.48550/arXiv.2607.05019}}.
+
+\bibitem{zadeh2016mosi}
+A.~Zadeh, R.~Zellers, E.~Pincus, L.-P. Morency, {MOSI}: Multimodal corpus of
+  sentiment intensity and subjectivity analysis in online opinion videos, arXiv
+  preprint arXiv:1606.06259 (2016).
+\newblock \href {https://doi.org/10.48550/arXiv.1606.06259}
+  {\path{doi:10.48550/arXiv.1606.06259}}.
+
+\bibitem{cao2014cremad}
+H.~Cao, D.~G. Cooper, M.~K. Keutmann, R.~C. Gur, A.~Nenkova, R.~Verma,
+  {CREMA-D}: Crowd-sourced emotional multimodal actors dataset, IEEE
+  Transactions on Affective Computing 5~(4) (2014) 377--390.
+\newblock \href {https://doi.org/10.1109/TAFFC.2014.2336244}
+  {\path{doi:10.1109/TAFFC.2014.2336244}}.
+
+\bibitem{he2024modality}
+Y.~He, R.~Cheng, G.~Balasubramaniam, Y.-H.~H. Tsai, H.~Zhao, Efficient modality
+  selection in multimodal learning, Journal of Machine Learning Research
+  25~(47) (2024) 1--39.
+
+\bibitem{fang2025emoe}
+Y.~Fang, W.~Huang, G.~Wan, K.~Su, M.~Ye, {EMOE}: Modality-specific enhanced
+  dynamic emotion experts, in: Proceedings of the IEEE/CVF Conference on
+  Computer Vision and Pattern Recognition (CVPR), 2025, pp. 14314--14324.
+\newblock \href {https://doi.org/10.1109/CVPR52734.2025.01335}
+  {\path{doi:10.1109/CVPR52734.2025.01335}}.
+
+\bibitem{liang2023pid}
+P.~P. Liang, Y.~Cheng, X.~Fan, C.~K. Ling, S.~Nie, R.~Chen, Z.~Deng, N.~Allen,
+  R.~Auerbach, F.~Mahmood, R.~Salakhutdinov, L.-P. Morency, Quantifying \&
+  modeling multimodal interactions: An information decomposition framework, in:
+  Advances in Neural Information Processing Systems (NeurIPS), Vol.~36, 2023,
+  pp. 27351--27393.
+\newblock \href {https://doi.org/10.48550/arXiv.2302.12247}
+  {\path{doi:10.48550/arXiv.2302.12247}}.
+
+\bibitem{huang2021provably}
+Y.~Huang, C.~Du, Z.~Xue, X.~Chen, H.~Zhao, L.~Huang, What makes multi-modal
+  learning better than single (provably), in: Advances in Neural Information
+  Processing Systems (NeurIPS), Vol.~34, 2021, pp. 10944--10956.
+\newblock \href {https://doi.org/10.48550/arXiv.2106.04538}
+  {\path{doi:10.48550/arXiv.2106.04538}}.
+
+\bibitem{lu2023theory}
+Z.~Lu, A theory of multimodal learning, in: Advances in Neural Information
+  Processing Systems (NeurIPS), Vol.~36, 2023, pp. 57244--57255.
+\newblock \href {https://doi.org/10.48550/arXiv.2309.12458}
+  {\path{doi:10.48550/arXiv.2309.12458}}.
+
+\bibitem{wang2020hard}
+W.~Wang, D.~Tran, M.~Feiszli, What makes training multi-modal classification
+  networks hard?, in: Proceedings of the IEEE/CVF Conference on Computer Vision
+  and Pattern Recognition (CVPR), 2020, pp. 12692--12702.
+\newblock \href {https://doi.org/10.1109/CVPR42600.2020.01271}
+  {\path{doi:10.1109/CVPR42600.2020.01271}}.
+
+\bibitem{wu2022greedy}
+N.~Wu, S.~Jastrz{\k{e}}bski, K.~Cho, K.~J. Geras, Characterizing and overcoming
+  the greedy nature of learning in multi-modal deep neural networks, in:
+  Proceedings of the 39th International Conference on Machine Learning (ICML),
+  Vol. 162 of Proceedings of Machine Learning Research, 2022, pp. 24043--24055.
+\newblock \href {https://doi.org/10.48550/arXiv.2202.05306}
+  {\path{doi:10.48550/arXiv.2202.05306}}.
+
+\bibitem{du2023unimodal}
+C.~Du, J.~Teng, T.~Li, Y.~Liu, T.~Yuan, Y.~Wang, Y.~Yuan, H.~Zhao, On uni-modal
+  feature learning in supervised multi-modal learning, in: Proceedings of the
+  40th International Conference on Machine Learning (ICML), Vol. 202 of
+  Proceedings of Machine Learning Research, 2023, pp. 8632--8656.
+\newblock \href {https://doi.org/10.48550/arXiv.2305.01233}
+  {\path{doi:10.48550/arXiv.2305.01233}}.
+
+\bibitem{peng2022balanced}
+X.~Peng, Y.~Wei, A.~Deng, D.~Wang, D.~Hu, Balanced multimodal learning via
+  on-the-fly gradient modulation, in: Proceedings of the IEEE/CVF Conference on
+  Computer Vision and Pattern Recognition (CVPR), 2022, pp. 8228--8237.
+\newblock \href {https://doi.org/10.1109/CVPR52688.2022.00806}
+  {\path{doi:10.1109/CVPR52688.2022.00806}}.
+
+\bibitem{xu2025balancebench}
+S.~Xu, M.~Cui, C.~Huang, H.~Wang, D.~Hu, {BalanceBenchmark}: A survey for
+  multimodal imbalance learning, arXiv preprint arXiv:2502.10816 (2025).
+\newblock \href {https://doi.org/10.48550/arXiv.2502.10816}
+  {\path{doi:10.48550/arXiv.2502.10816}}.
+
+\bibitem{kenneth2026}
+M.~O. Kenneth, F.~Khosmood, A.~Edalat, Mitigating strong-modality collapse in
+  multimodal learning via inverted asymmetric fusion, arXiv preprint
+  arXiv:2608.26879 (2026).
+\newblock \href {https://doi.org/10.48550/arXiv.2608.26879}
+  {\path{doi:10.48550/arXiv.2608.26879}}.
+
+\bibitem{rheude2026}
+T.~Rheude, R.~Eils, B.~Wild, Fusion or confusion? {Multimodal} complexity is
+  not all you need, in: Advances in Neural Information Processing Systems
+  (NeurIPS), 2026, arXiv:2512.22991.
+\newblock \href {https://doi.org/10.48550/arXiv.2512.22991}
+  {\path{doi:10.48550/arXiv.2512.22991}}.
+
+\bibitem{salas2025multimodal}
+J.~Salas-C{\'a}ceres, J.~Lorenzo-Navarro, D.~Freire-Obreg{\'o}n,
+  M.~Castrill{\'o}n-Santana, Multimodal emotion recognition based on a fusion
+  of audiovisual information with temporal dynamics, Multimedia Tools and
+  Applications 84~(23) (2025) 27327--27343.
+\newblock \href {https://doi.org/10.1007/s11042-024-20227-6}
+  {\path{doi:10.1007/s11042-024-20227-6}}.
+
+\bibitem{kuncheva2003diversity}
+L.~I. Kuncheva, C.~J. Whitaker, Measures of diversity in classifier ensembles
+  and their relationship with the ensemble accuracy, Machine Learning 51~(2)
+  (2003) 181--207.
+\newblock \href {https://doi.org/10.1023/A:1022859003006}
+  {\path{doi:10.1023/A:1022859003006}}.
+
+\bibitem{richter2026beyond}
+T.~Richter, E.~Zimmermann, J.~Hall, F.~J. Theis, S.~Raghavan, P.~S. Winter,
+  A.~P. Amini, L.~Crawford, Multimodal cell foundation models require
+  synergistic integration beyond alignment, Nature Machine Intelligence 8~(11)
+  (2026).
+\newblock \href {https://doi.org/10.1038/s42256-026-01328-3}
+  {\path{doi:10.1038/s42256-026-01328-3}}.
+
+\bibitem{hurt2026}
+B.~Hurt, Oracle complementarity is not realizable complementarity in
+  frozen-encoder audio--visual emotion recognition, arXiv preprint
+  arXiv:2609.31764 (2026).
+\newblock \href {https://doi.org/10.48550/arXiv.2609.31764}
+  {\path{doi:10.48550/arXiv.2609.31764}}.
+
+\bibitem{brown2005diversity}
+G.~Brown, J.~Wyatt, R.~Harris, X.~Yao, Diversity creation methods: a survey and
+  categorisation, Information Fusion 6~(1) (2005) 5--20.
+\newblock \href {https://doi.org/10.1016/j.inffus.2004.04.004}
+  {\path{doi:10.1016/j.inffus.2004.04.004}}.
+
+\bibitem{cruz2018dcs}
+R.~M.~O. Cruz, R.~Sabourin, G.~D.~C. Cavalcanti, Dynamic classifier selection:
+  Recent advances and perspectives, Information Fusion 41 (2018) 195--216.
+\newblock \href {https://doi.org/10.1016/j.inffus.2017.09.010}
+  {\path{doi:10.1016/j.inffus.2017.09.010}}.
+
+\bibitem{guo2017calibration}
+C.~Guo, G.~Pleiss, Y.~Sun, K.~Q. Weinberger, On calibration of modern neural
+  networks, in: Proceedings of the 34th International Conference on Machine
+  Learning (ICML), Vol.~70 of Proceedings of Machine Learning Research, 2017,
+  pp. 1321--1330.
+\newblock \href {https://doi.org/10.48550/arXiv.1706.04599}
+  {\path{doi:10.48550/arXiv.1706.04599}}.
+
+\bibitem{lakshminarayanan2017ensembles}
+B.~Lakshminarayanan, A.~Pritzel, C.~Blundell, Simple and scalable predictive
+  uncertainty estimation using deep ensembles, in: Advances in Neural
+  Information Processing Systems (NIPS), Vol.~30, 2017, pp. 6402--6413.
+\newblock \href {https://doi.org/10.5555/3295222.3295387}
+  {\path{doi:10.5555/3295222.3295387}}.
+
+\bibitem{han2021trusted}
+Z.~Han, C.~Zhang, H.~Fu, J.~T. Zhou, Trusted multi-view classification, in:
+  International Conference on Learning Representations (ICLR), 2021.
+\newblock \href {https://doi.org/10.48550/arXiv.2102.02051}
+  {\path{doi:10.48550/arXiv.2102.02051}}.
+
+\bibitem{tellamekala2024cold}
+M.~K. Tellamekala, S.~Amiriparian, B.~W. Schuller, E.~Andr{\'e}, T.~Giesbrecht,
+  M.~Valstar, {COLD} fusion: Calibrated and ordinal latent distribution fusion
+  for uncertainty-aware multimodal emotion recognition, IEEE Transactions on
+  Pattern Analysis and Machine Intelligence 46~(2) (2024) 805--822.
+\newblock \href {https://doi.org/10.1109/TPAMI.2023.3325770}
+  {\path{doi:10.1109/TPAMI.2023.3325770}}.
+
+\bibitem{madaan2024i2m2}
+D.~Madaan, T.~Makino, S.~Chopra, K.~Cho, Jointly modeling inter- \&
+  intra-modality dependencies for multi-modal learning, in: Advances in Neural
+  Information Processing Systems (NeurIPS), Vol.~37, 2024, pp. 116084--116105.
+\newblock \href {https://doi.org/10.48550/arXiv.2405.17613}
+  {\path{doi:10.48550/arXiv.2405.17613}}.
+
+\bibitem{liang2021multibench}
+P.~P. Liang, Y.~Lyu, X.~Fan, Z.~Wu, Y.~Cheng, J.~Wu, L.~Chen, P.~Wu, M.~A. Lee,
+  Y.~Zhu, R.~Salakhutdinov, L.-P. Morency, {MultiBench}: Multiscale benchmarks
+  for multimodal representation learning, in: Proceedings of the Neural
+  Information Processing Systems Track on Datasets and Benchmarks, Vol.~1,
+  2021.
+\newblock \href {https://doi.org/10.48550/arXiv.2107.07502}
+  {\path{doi:10.48550/arXiv.2107.07502}}.
+
+\bibitem{livingstone2018ravdess}
+S.~R. Livingstone, F.~A. Russo, The {Ryerson} audio-visual database of
+  emotional speech and song ({RAVDESS}): A dynamic, multimodal set of facial
+  and vocal expressions in {North American English}, PLOS ONE 13~(5) (2018)
+  e0196391.
+\newblock \href {https://doi.org/10.1371/journal.pone.0196391}
+  {\path{doi:10.1371/journal.pone.0196391}}.
+
+\bibitem{zadeh2018mosei}
+A.~Bagher~Zadeh, P.~P. Liang, J.~Vanbriesen, S.~Poria, E.~Tong, E.~Cambria,
+  M.~Chen, L.-P. Morency, Multimodal language analysis in the wild: {CMU-MOSEI}
+  dataset and interpretable dynamic fusion graph, in: Proceedings of the 56th
+  Annual Meeting of the Association for Computational Linguistics (Volume 1:
+  Long Papers), 2018, pp. 2236--2246.
+\newblock \href {https://doi.org/10.18653/v1/P18-1208}
+  {\path{doi:10.18653/v1/P18-1208}}.
+
+\bibitem{baevski2020wav2vec}
+A.~Baevski, Y.~Zhou, A.~Mohamed, M.~Auli, wav2vec 2.0: A framework for
+  self-supervised learning of speech representations, in: Advances in Neural
+  Information Processing Systems (NeurIPS), Vol.~33, 2020, pp. 12449--12460.
+\newblock \href {https://doi.org/10.48550/arXiv.2006.11477}
+  {\path{doi:10.48550/arXiv.2006.11477}}.
+
+\bibitem{arevalo2017gmu}
+J.~Arevalo, T.~Solorio, M.~Montes-y G{\'o}mez, F.~A. Gonz{\'a}lez, Gated
+  multimodal units for information fusion, arXiv preprint arXiv:1702.01992
+  (2017).
+\newblock \href {https://doi.org/10.48550/arXiv.1702.01992}
+  {\path{doi:10.48550/arXiv.1702.01992}}.
+
+\bibitem{wang2015food101}
+X.~Wang, D.~Kumar, N.~Thome, M.~Cord, F.~Precioso, Recipe recognition with
+  large multimodal food dataset, in: 2015 IEEE International Conference on
+  Multimedia \& Expo Workshops (ICMEW), 2015, pp. 1--6.
+\newblock \href {https://doi.org/10.1109/ICMEW.2015.7169757}
+  {\path{doi:10.1109/ICMEW.2015.7169757}}.
+
+\bibitem{radford2023whisper}
+A.~Radford, J.~W. Kim, T.~Xu, G.~Brockman, C.~McLeavey, I.~Sutskever, Robust
+  speech recognition via large-scale weak supervision, in: Proceedings of the
+  40th International Conference on Machine Learning (ICML), Vol. 202 of
+  Proceedings of Machine Learning Research, 2023, pp. 28492--28518.
+
+\bibitem{chen2022wavlm}
+S.~Chen, C.~Wang, Z.~Chen, Y.~Wu, S.~Liu, et~al., {WavLM}: Large-scale
+  self-supervised pre-training for full stack speech processing, IEEE Journal
+  of Selected Topics in Signal Processing 16~(6) (2022) 1505--1518.
+\newblock \href {https://doi.org/10.1109/JSTSP.2022.3188113}
+  {\path{doi:10.1109/JSTSP.2022.3188113}}.
+
+\bibitem{radford2021clip}
+A.~Radford, J.~W. Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry,
+  A.~Askell, P.~Mishkin, J.~Clark, G.~Krueger, I.~Sutskever, Learning
+  transferable visual models from natural language supervision, arXiv preprint
+  arXiv:2103.00020 (2021).
+\newblock \href {https://doi.org/10.48550/arXiv.2103.00020}
+  {\path{doi:10.48550/arXiv.2103.00020}}.
+
+\bibitem{xiao2023cpack}
+S.~Xiao, Z.~Liu, P.~Zhang, N.~Muennighoff, D.~Lian, J.-Y. Nie, {C-Pack}: Packed
+  resources for general {Chinese} embeddings, in: Proceedings of the 47th
+  International ACM SIGIR Conference on Research and Development in Information
+  Retrieval, 2024, pp. 641--649.
+\newblock \href {https://doi.org/10.1145/3626772.3657878}
+  {\path{doi:10.1145/3626772.3657878}}.
+
+\bibitem{zhai2023siglip}
+X.~Zhai, B.~Mustafa, A.~Kolesnikov, L.~Beyer, Sigmoid loss for language image
+  pre-training, in: Proceedings of the IEEE/CVF International Conference on
+  Computer Vision (ICCV), 2023, pp. 11941--11952.
+\newblock \href {https://doi.org/10.1109/ICCV51070.2023.01100}
+  {\path{doi:10.1109/ICCV51070.2023.01100}}.
+
+\bibitem{hartmann2023siebert}
+J.~Hartmann, M.~Heitmann, C.~Siebert, C.~Schamp, More than a feeling: Accuracy
+  and application of sentiment analysis, International Journal of Research in
+  Marketing 40~(1) (2023) 75--87.
+\newblock \href {https://doi.org/10.1016/j.ijresmar.2022.05.005}
+  {\path{doi:10.1016/j.ijresmar.2022.05.005}}.
+
+\bibitem{choi2019embracenet}
+J.-H. Choi, J.-S. Lee, {EmbraceNet}: A robust deep learning architecture for
+  multimodal classification, Information Fusion 51 (2019) 259--270.
+\newblock \href {https://doi.org/10.1016/j.inffus.2019.02.010}
+  {\path{doi:10.1016/j.inffus.2019.02.010}}.
+
+\bibitem{williams2010pid}
+P.~L. Williams, R.~D. Beer, Nonnegative decomposition of multivariate
+  information, arXiv preprint arXiv:1004.2515 (2010).
+\newblock \href {https://doi.org/10.48550/arXiv.1004.2515}
+  {\path{doi:10.48550/arXiv.1004.2515}}.
+
+\bibitem{kruschke2018rope}
+J.~K. Kruschke, Rejecting or accepting parameter values in {Bayesian}
+  estimation, Advances in Methods and Practices in Psychological Science 1~(2)
+  (2018) 270--280.
+\newblock \href {https://doi.org/10.1177/2515245918771304}
+  {\path{doi:10.1177/2515245918771304}}.
+
+\bibitem{kiela2019mmbt}
+D.~Kiela, S.~Bhooshan, H.~Firooz, E.~Perez, D.~Testuggine, Supervised
+  multimodal bitransformers for classifying images and text, arXiv preprint
+  arXiv:1909.02950 (2019).
+\newblock \href {https://doi.org/10.48550/arXiv.1909.02950}
+  {\path{doi:10.48550/arXiv.1909.02950}}.
+
+\bibitem{zou2023unismmc}
+H.~Zou, M.~Shen, C.~Chen, Y.~Hu, D.~Rajan, E.~S. Chng, {UniS-MMC}: Multimodal
+  classification via unimodality-supervised multimodal contrastive learning,
+  in: Findings of the Association for Computational Linguistics: ACL 2023,
+  2023, pp. 659--672.
+\newblock \href {https://doi.org/10.18653/v1/2023.findings-acl.41}
+  {\path{doi:10.18653/v1/2023.findings-acl.41}}.
+
+\end{thebibliography}

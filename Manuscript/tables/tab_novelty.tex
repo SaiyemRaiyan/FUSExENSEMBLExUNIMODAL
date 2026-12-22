@@ -1,0 +1,20 @@
+% Contribution-to-evidence map. Every number is taken from the tables and figures it points to.
+\begin{table*}[pos=!tp]
+\caption{Contributions of this study and the evidence behind each. ``Where'' points to the table or figure that holds the numbers; ``Key result'' quotes them.}
+\label{tab:novelty}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.02\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}@{}}
+\toprule
+\# & What is new & Where & Key result\\
+\midrule
+C1 & The fuse/ensemble/unimodal choice is posed as a \emph{forecast made before any fusion network is trained}, from the validation predictions of two unimodal heads only & Sec.~\ref{sec:gain}; Table~\ref{tab:verdicts} & Accuracy-only diagnostics beat the mean-gain baseline within 5 of 6 datasets, with MAE reductions of 9\% to 75\% and rank correlations up to 0.96 (H1)\\
+C2 & Six nested, estimator-free diagnostic sets (S0--S5), including PID on predicted labels and a confidence-based \emph{rescue rate} & Sec.~\ref{sec:diag}; Tables~\ref{tab:featuresets}, \ref{tab:datasetcorr} & Across datasets the rescue rate ($\rho=0.83$), accuracy gap ($-0.77$) and PID synergy ($0.71$) track the gain, while the classical diversity measures do not (Yule's $Q$: $-0.03$); with six datasets none is significant\\
+C3 & A ten-dataset comparison of decision-level ensembles with up to six fusion networks under a practical-equivalence test, in three modality settings & Tables~\ref{tab:performance}, \ref{tab:external}, \ref{tab:published}; Fig.~\ref{fig:forest} & The best ensemble, which trains no new network, is never more than 1.1 points behind the best fusion network in 14 dataset--pool settings; gains are 5.6--9.6 points on four main datasets and $\le$0.4 on sentiment; the frozen heads exceed published frozen and fine-tuned results on MM-IMDb and Food101 (Table~\ref{tab:published})\\
+C4 & The \emph{dataset}, not the episode, is the unit of cross-dataset inference: a six-dataset LODO with exact dataset-level tests, plus pre-registered transfer pools with four external datasets & Sec.~\ref{sec:lodo}; Tables~\ref{tab:lodo}, \ref{tab:lodoA2}; Fig.~\ref{fig:regime} & Error-dependence features cut the unseen-dataset MAE from 3.80 to 2.53 points (2.53--2.59 over five forest seeds; better on 4--5 of 6 held-out datasets; $p=0.09$--$0.19$, not significant); the pre-registered H6 fails, and diagnostic space clusters by dataset\\
+C5 & A cost-aware decision rule that covers all three options and is scored by regret against fixed policies & Sec.~\ref{sec:rq5}; Table~\ref{tab:decisions} & On unseen datasets the forest rules reach a regret of 1.02--1.18 points (S3: 1.09--1.15 over seeds) against 1.58 for the best constant and 5.67 for always staying unimodal\\
+C6 & A low-resource, leakage-audited protocol: frozen encoders, heads that train in seconds, SHA-256-frozen designs and an explicit audit & Secs.~\ref{sec:lowres}, \ref{sec:pred}; Tables~\ref{tab:leakage}, \ref{tab:cost} & On MOSI and MOSEI, encoder fine-tuning roughly doubled the GPU time per seed and trained 0.36--0.56 billion extra parameters; on these and on MM-IMDb it changed no fuse/ensemble/unimodal verdict\\
+\bottomrule
+\end{tabular*}
+\end{table*}

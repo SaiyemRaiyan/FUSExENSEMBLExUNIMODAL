@@ -1,0 +1,21 @@
+% Curated by hand from analysis/common.py (FEATURE_SETS) and the diagnostics() function of the notebooks.
+\begin{table*}[pos=!tp]
+\caption{The nested diagnostic sets S0--S5. Every feature is computed from the validation predictions of the two unimodal heads only. ``Expected relation'' is the direction
+assumed before the experiments, not a result; observed associations are in Fig.~\ref{fig:diag} and Table~\ref{tab:datasetcorr}.}
+\label{tab:featuresets}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.03\textwidth}>{\raggedright\arraybackslash}p{0.235\textwidth}>{\raggedright\arraybackslash}p{0.035\textwidth}>{\raggedright\arraybackslash}p{0.195\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.215\textwidth}@{}}
+\toprule
+Set & Features added & Total & What the added features measure & Expected relation to the fusion gain & Main limitation\\
+\midrule
+S0 & $\acc_a$, $\acc_b$, $\mathrm{F1}_a$, $\mathrm{F1}_b$, $|\acc_a-\acc_b|$, $|\mathrm{F1}_a-\mathrm{F1}_b|$, $\acc_{\max}$, $\acc_{\min}$ & 8 & strength of each branch and the gap between them & smaller gain for a larger gap and for a stronger best branch & says nothing about whether the two branches fail on the same samples\\
+S1 & $\log(\mathcal{L}_a/\mathcal{L}_b)$ & 9 & relative quality of the predicted probabilities \cite{burenko2026} & smaller gain as the ratio moves away from zero & one number; sensitive to a few confident errors\\
+S2 & PID redundancy $R$, unique information $U_a$, $U_b$, synergy $S$, each divided by $H(Y)$ & 13 & how the label information in the two predicted labels is shared \cite{williams2010pid,liang2023pid} & larger gain with more synergy and more unique information in the weaker branch & plug-in estimate on predicted labels; unstable on small validation sets and many classes\\
+S3 & error $\phi$, Yule's $Q$, Cohen's $\kappa$, disagreement, double fault, oracle headroom $H$ & 19 & dependence of the two error indicators and the ceiling of a perfect selector \cite{kuncheva2003diversity} & larger gain with weaker dependence, fewer double faults and more headroom & headroom is a ceiling, not a target \cite{hurt2026}; pairwise measures ignore confidence\\
+S4 & $\AUROC(e_b;c_a)$, $\AUROC(e_a;c_b)$, self-AUROC of each branch, rescue rates $r_{a\to b}$, $r_{b\to a}$ & 25 & whether confidence identifies the errors that the other branch could correct & larger gain with higher rescue rates and better error identification & depends on calibration; AUROC is undefined when a branch makes no error (set to 0.5)\\
+S5 & ECE, Brier score and over-confidence of each branch & 31 & reliability of the predicted probabilities \cite{guo2017calibration} & indirect: miscalibration should hurt probability-based combination & ten-bin ECE is coarse; scale differs for multi-label data\\
+\bottomrule
+\end{tabular*}
+\end{table*}
