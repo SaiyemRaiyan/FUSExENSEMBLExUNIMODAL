@@ -1,6 +1,6 @@
 %% Fuse, ensemble, or stay unimodal? -- manuscript for Information Fusion (Elsevier CAS double-column template)
 %% Compile:  pdflatex main; bibtex main; pdflatex main; pdflatex main
-%% Tables are in tables/, figures in figures/. Repository figures are used unchanged; tables are built from the repository result files.
+%% Tables are in tables/, figures in figures/. Figures are used unchanged; data tables are built by analysis/build_tables.py from the repository result files.
 \documentclass[a4paper,fleqn]{cas-dc}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{pifont}
@@ -18,6 +18,11 @@
 \DeclareMathOperator{\AUROC}{AUROC}
 \DeclareMathOperator{\ECE}{ECE}
 \DeclareMathOperator*{\argmax}{arg\,max}
+\definecolor{rkA}{RGB}{158,202,225}\definecolor{rkB}{RGB}{205,226,239}\definecolor{rkC}{RGB}{233,242,249}
+% shading of the best, second and third value
+\newcommand{\fst}[1]{\cellcolor{rkA}\textbf{\boldmath #1}}
+\newcommand{\snd}[1]{\cellcolor{rkB}#1}
+\newcommand{\trd}[1]{\cellcolor{rkC}#1}
 \newcommand{\figlab}[1]{\par\vspace{1pt}{\footnotesize (#1)}}
 % framed box for the protocol and the practitioner rule
 \newcommand{\protobox}[2]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{\small\textbf{#1}\par\smallskip #2}}\par\smallskip}
@@ -40,7 +45,7 @@
 \shorttitle{Fuse, ensemble, or stay unimodal?}
 \shortauthors{Author One}
 
-\title[mode=title]{Fuse, ensemble, or stay unimodal? Do prediction level statistics of unimodal classifiers forecast multimodal fusion gain across datasets?}
+\title[mode=title]{Fuse, ensemble, or stay unimodal? Forecasting multimodal fusion gain on unseen datasets from the predictions of unimodal classifiers}
 
 %% ---- AUTHOR DETAILS: replace the four placeholder fields below before submission ----
 \author[1]{Author One}[orcid=0000-0000-0000-0000]
@@ -53,7 +58,7 @@
 \cortext[cor1]{Corresponding author}
 
 \begin{abstract}
-Multimodal fusion does not always beat the best single modality, yet the decision to fuse is usually made only after a fusion network has been trained. We test whether it can be made earlier, from the validation predictions of two unimodal classifiers on frozen encoders. The target is the fusion gain: the test Macro-F1 of an ensemble or fusion method minus that of the better unimodal model. Six public datasets keep their own modality settings: CREMA-D and RAVDESS (audio--video), CMU-MOSI and CMU-MOSEI (audio--video--text), and MM-IMDb and UPMC-Food101 (image--text); four more datasets enter the transfer pools. In 432 episodes that vary seed and branch quality, three decision-level ensembles are compared with up to six fusion networks, and six nested sets of prediction-level diagnostics are tested within datasets and with leave-one-dataset-out (LODO) validation. Combining gained 5.6--9.6 Macro-F1 points on the emotion and image--text datasets and at most 0.4 on the sentiment datasets, where the speech branch already held the signal. The best ensemble, which trains no new network, was never more than 1.1 points behind the best fusion network on any of the ten datasets. Within a dataset, accuracy-only diagnostics forecast the gain on five of six datasets. On unseen datasets, error-dependence features lowered the forecast error from 3.8 to about 2.5 points and the decision regret from 1.58 to about 1.1 points, but six datasets are too few for significance (sign-flip $p\ge0.09$). The outcome is a low-cost rule: train the unimodal heads, read their accuracy gap and synergy, and use a validation-weighted ensemble unless one branch already holds the signal.
+Multimodal fusion does not always beat the best single modality, yet this is usually discovered only after a fusion network has been trained. We show that the benefit can be forecast earlier, from the validation predictions of two unimodal classifiers on frozen encoders. The target is the fusion gain: the test Macro-F1 of an ensemble or fusion method minus that of the better unimodal model. The main study covers 432 episodes on six datasets with audio--video, audio--video--text and image--text inputs; eight further datasets test transfer. Unimodal accuracies forecast the gain within a dataset but fail on a new one. Statistics of the joint predictions, an information decomposition and error dependence, do transfer. In an exploratory leave-one-dataset-out test on ten datasets they lowered the forecast error from 3.98 to 2.88 points and were better on every held-out dataset (exact $p=0.002$). We then froze the forecaster and the success criteria and applied them to four new datasets. The error fell from 7.58 to 3.23 points, again on every dataset. In the main study, combining gained 5.6--9.6 points on four datasets and at most 0.4 on the two sentiment datasets, and the best decision-level ensemble was never more than 1.1 points behind the best fusion network. Forecasts did not improve decisions on unseen datasets, where always using a validation-weighted ensemble had the lowest mean regret. The diagnostics therefore tell what a second modality is worth, and the weighted ensemble is the default to beat.
 \end{abstract}
 
 %\begin{graphicalabstract}
@@ -61,11 +66,11 @@ Multimodal fusion does not always beat the best single modality, yet the decisio
 %\end{graphicalabstract}
 
 \begin{highlights}
-\item Fusion gain is forecast from two unimodal heads before any fusion model is trained
-\item Simple ensembles stay within 1.1 F1 points of the best fusion network on 10 datasets
-\item Combining gains 5.6--9.6 F1 points on four datasets and nothing on sentiment data
-\item A large accuracy gap with low synergy flags tasks where one modality is enough
-\item Error-dependence features cut unseen-dataset error by 30\% (n = 6, not significant)
+\item Fusion gain is forecast from two unimodal heads before any fusion network is trained
+\item Joint-prediction features beat accuracy features on all ten held-out datasets
+\item A frozen forecaster repeats this on four new datasets: error 3.23 against 7.58
+\item The best ensemble stays within 1.1 F1 points of the best fusion network
+\item A validation-weighted ensemble is a default no forecast rule beats on new data
 \end{highlights}
 
 \begin{keywords}
@@ -129,11 +134,42 @@ Guo et al.\ showed that modern neural networks are often over-confident and that
 \section{Research questions, hypotheses and contributions}
 \label{sec:design}
 
-The five gaps of Section~\ref{sec:intro} and the limitations identified in Section~\ref{sec:related} lead to one question: can the benefit of combining two modalities be forecast from the two unimodal classifiers alone, before any fusion model is trained, and does the forecast hold on a dataset that the forecaster has not seen? We split it into five research questions. \textbf{RQ1}: how far do unimodal performance and the accuracy gap between the two branches explain the fusion gain? \textbf{RQ2}: do measures of prediction-level error dependence add to accuracy-only statistics? \textbf{RQ3}: does confidence-based error identification add to error dependence? \textbf{RQ4}: can the diagnostics tell which family, ensemble or fusion, will be better? \textbf{RQ5}: does a decision rule built on the forecast choose between fusing, ensembling and staying unimodal with lower regret than fixed policies?
+The gaps listed in Section~\ref{sec:intro} and the limitations reviewed in Section~\ref{sec:related} lead to one question. Can the benefit of combining two modalities be forecast from the two unimodal classifiers alone, before any fusion network is trained, and does the forecast hold on a dataset that the forecaster has not seen? It is divided into five research questions.
+\begin{itemize}
+\item \textbf{RQ1.} How far do unimodal performance and the accuracy gap between the branches explain the fusion gain?
+\item \textbf{RQ2.} Do measures of prediction-level error dependence add to accuracy-only statistics?
+\item \textbf{RQ3.} Does confidence-based error identification add to error dependence?
+\item \textbf{RQ4.} Can the diagnostics tell which family, ensemble or fusion, will be better?
+\item \textbf{RQ5.} Does a decision rule built on the forecast choose between fusing, ensembling and staying unimodal with lower regret than fixed policies?
+\end{itemize}
 
-\textit{Pre-registered criteria.} The hypotheses and their numerical thresholds were written into a design file for every dataset, and the SHA-256 hash of that file was recorded before the episodes were run; for MOSI, MOSEI, MM-IMDb and UPMC-Food101 a verification step re-hashed the file after the run, and the stored and current hashes agree. H0 is descriptive: some ensemble or fusion method beats the best unimodal model beyond a region of practical equivalence (ROPE) of $\pm0.01$ Macro-F1 in the clean condition. Within a dataset, H1 (RQ1) requires the accuracy-only set S0 to beat a mean-gain baseline by at least 5\% in mean absolute error (MAE) with a method-averaged Spearman correlation of at least 0.2. H2 (RQ2) requires the error-dependence set S3 to beat S0, and H3 (RQ3) the identification set S4 to beat S3, each by at least 5\% in MAE with Wilcoxon $p<0.05$. H4 (RQ4) requires the top-1 accuracy of the predicted-gain selector to exceed that of the best constant selector by 0.05. H5 (RQ5) requires the regret of predicted-gain decisions to be at least 0.002 below the best baseline. H6 repeats H2 on unseen datasets. The sentiment notebooks use H7 for the cross-dataset decision rule; the image--text notebooks use H7 and H8 for a benchmark check and a fine-tuning check. Two designs were amended after first results had been seen, and the amendments are logged in the repository: CMU-MOSI moved from design version~1 to~3 and CMU-MOSEI from~1 to~2, because version~1 of MOSEI paired whole-video features with the label of the first segment and omitted the words. Their verdicts are confirmatory only for the amended designs.
+\textit{Pre-specified criteria.} Table~\ref{tab:criteria} gives the hypotheses and their numerical thresholds. They were written into a design file for each dataset, and the SHA-256 hash of the file was stored before the data were loaded. For CMU-MOSI, CMU-MOSEI, MM-IMDb and UPMC-Food101 the file was hashed again after the run, and both hashes agree. The designs were not deposited in a public registry, so we call them pre-specified and not pre-registered. Two designs were amended after earlier results had been seen: CMU-MOSI moved to version~3 and CMU-MOSEI to version~2. Both amendments brought the spoken words into the speech branch and changed the task from three classes to binary polarity; for CMU-MOSEI the amendment also replaced whole-video labels by segment labels. The hypotheses, thresholds and predictor settings were not changed, and the amendments are recorded in the hashed files. The verdicts on these two datasets are therefore confirmatory only with respect to the amended designs.
 
-\textit{Contributions and their evidence.} Table~\ref{tab:novelty} lists what is new in this study and where each claim is supported; Table~\ref{tab:positioning} contrasts the design with the closest prior work. Negative results are kept as results: the pre-registered transfer tests failed, and the cross-dataset improvement that we do observe is not statistically significant with six datasets. We report these outcomes because they set the boundary of what prediction-level statistics can currently promise.
+\begin{table}[pos=!tp]
+\caption{Hypotheses and numerical criteria fixed in the hashed design files. MAE: mean absolute error of the gain forecast; LOCO: leave-one-condition-out; LODO: leave-one-dataset-out. S0--S4 are the diagnostic sets of Table~\ref{tab:featuresets}.}
+\label{tab:criteria}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.13\columnwidth}>{\raggedright\arraybackslash}p{0.38\columnwidth}>{\raggedright\arraybackslash}p{0.42\columnwidth}@{}}
+\toprule
+ & Statement & Criterion\\
+\midrule
+H0 & some combination beats the best unimodal model (descriptive) & posterior mass of $\Dgain$ above $+0.01$ at least 0.95, clean condition\\
+H1 (RQ1) & S0 beats the mean-gain baseline & MAE reduction $\ge5\%$ and Spearman $\rho\ge0.20$ (ridge, LOCO)\\
+H2 (RQ2) & S3 beats S0 & MAE reduction $\ge5\%$ and Wilcoxon $p<0.05$ (ridge, LOCO)\\
+H3 (RQ3) & S4 beats S3 & as H2\\
+H4 (RQ4) & the forecast selects the best method & top-1 accuracy at least 0.05 above the best constant (LOCO)\\
+H5 (RQ5) & the forecast improves decisions & regret at least 0.002 below the best baseline (LOCO)\\
+H6 & H2 holds on unseen datasets & as H2 (ridge, LODO)\\
+H7a & the ridge-S3 rule beats the best training-chosen constant & regret at least 0.002 lower (LODO, sentiment pools)\\
+H7b & the final frozen system beats the best frozen reference & difference above the ROPE and confidence limit above the reference (image--text)\\
+H8 & fine-tuning changes the best result & difference beyond the ROPE (image--text)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\textit{Contributions.} The paper makes three main contributions. The first is a change of the question: whether to fuse is treated as a forecast that is made before a fusion network exists, and the forecast is scored on datasets that the forecaster has never seen. The second is an empirical finding: what transfers between datasets is not how accurate the two branches are but how their predictions relate. This was found on ten datasets and then repeated with a frozen forecaster on four new ones (Section~\ref{sec:confirm}). The third is a tested recommendation: a validation-weighted ensemble is the policy with the lowest mean regret on new datasets, so a fusion network has to justify itself against it and not against a single branch. Table~\ref{tab:novelty} lists all contributions with their evidence, and Table~\ref{tab:positioning} contrasts the design with the closest prior work. Outcomes that did not meet their criterion are reported in the same tables as those that did.
 
 \input{tables/tab_novelty.tex}
 \input{tables/tab_positioning.tex}
@@ -142,95 +178,112 @@ The five gaps of Section~\ref{sec:intro} and the limitations identified in Secti
 \section{Methodology}
 \label{sec:method}
 
-\subsection{Research framework and overall design}
+\subsection{Overview of the framework}
 \label{sec:overview}
-Fig.~\ref{fig:framework} shows the pipeline as implemented in the six notebooks of the repository and in the analysis scripts released with this paper. Stages~1--2 clean each dataset, extract frozen representations, standardise them with training statistics, create degraded copies and train the two unimodal heads. Stage~3 pairs, for every episode, the diagnostics computed on the validation predictions with the test gains of all ensembles and fusion networks. Stage~4 fits gain predictors under several hold-out schemes, and stage~5 evaluates the decisions that the forecasts imply. The design is observational: the diagnostics are not manipulated directly, but the quality of each branch is varied through controlled noise so that a single dataset yields a range of unimodal gaps and gains. Each dataset is processed by its own notebook, and the consolidated analysis reads only the per-episode tables that the notebooks export.
+Fig.~\ref{fig:framework} shows the pipeline. In stages~1 and~2 each dataset is cleaned, both branches are encoded by frozen networks, the features are standardised and degraded in a controlled way, and one classifier head is trained per branch. In stage~3 every combination of random seed and noise level forms an \emph{episode}. For each episode we store the diagnostics computed on the validation predictions of the two heads and the test gains of all ensembles and fusion networks. Stage~4 fits regressors that map diagnostics to gains and tests them on conditions, seeds and datasets that were held out. Stage~5 turns the forecasts into decisions and measures what each decision costs.
 
-The protocol that a practitioner would run, and that the experiments evaluate, is summarised below. In the experiments every option is trained in every episode, because the regret of a decision can only be measured when the outcome of every alternative is known.
+A practitioner would run the protocol below. In the experiments every option is trained in every episode, because the regret of a decision can be measured only when the outcome of every alternative is known.
 
-\protobox{Pre-fusion decision protocol (evaluated in this paper)}{%
-\textbf{1.} Extract frozen features of both branches and train the unimodal heads $f_a$, $f_b$ (Section~\ref{sec:uni}).\\
-\textbf{2.} Predict on the validation split and compute the diagnostics S0--S5 (Section~\ref{sec:diag}); no test label is used.\\
+\protobox{Pre-fusion decision protocol evaluated in this paper}{%
+\textbf{1.} Extract frozen features of both branches and train the unimodal heads $f_a$ and $f_b$ (Section~\ref{sec:uni}).\\
+\textbf{2.} Predict on the validation split and compute the diagnostics S0--S5 (Section~\ref{sec:diag}). No test label is used.\\
 \textbf{3.} Forecast the gain $\hat\Dgain_m$ of every ensemble and fusion method with a regressor fitted on other episodes or other datasets (Section~\ref{sec:pred}).\\
-\textbf{4.} Apply the cost-aware rule of Eq.~\eqref{eq:rule}: choose the method with the largest forecast net of its cost, or stay with the validation-best branch $u$.\\
-\textbf{5.} Train a fusion network only if step~4 selects one; ensembles reuse the heads of step~1.}
+\textbf{4.} Choose the method with the largest forecast net of its cost, or stay with the validation-best branch $u$ (Eq.~\eqref{eq:rule}).\\
+\textbf{5.} Train a fusion network only if step~4 selects one. Ensembles reuse the heads of step~1.}
 
 \begin{figure*}[pos=!tp]
 \centering
-% \includegraphics[width=\textwidth]{figures/fig1_framework.drawio.pdf}
 \input{figures/fig1_framework}
-\caption{Pipeline of the study. (1)~Frozen encoders produce one feature vector per branch, degraded across a $4\times 4$ Gaussian noise grid to form 432 episodes over six datasets. (2)~Two unimodal heads are trained; the validation-best branch $u$ serves as the stay-unimodal option. (3)~Each episode pairs validation diagnostics $\mathbf{z}$ (blue, computed without test labels) with test fusion gain $\Delta_m$ across ensemble and fusion models (orange, used solely as targets). (4)~Regressors map $\mathbf{z}$ to $\hat{\Delta}_m$ and are evaluated on held-out conditions, seeds, and datasets. (5)~A cost-aware decision rule selects the highest-forecast option net of cost or stays unimodal, with decision regret evaluated via test Macro-F1.}
+\caption{Pipeline of the study. (1)~Frozen encoders give one feature vector per branch, which is degraded on a $4\times4$ grid of Gaussian noise; six datasets yield 432 episodes. (2)~One head is trained per branch, and the validation-best branch $u$ is the stay-unimodal option. (3)~An episode pairs validation diagnostics $\mathbf{z}$ (blue, no test labels) with the test gains $\Dgain_m$ of all ensembles and fusion networks (orange, targets only). (4)~Regressors map $\mathbf{z}$ to $\hat\Dgain_m$ and are tested on held-out conditions, seeds and datasets. (5)~A cost-aware rule selects an option, and its regret is measured in test Macro-F1.}
 \label{fig:framework}
 \end{figure*}
 
-\subsection{Dataset characteristics and configuration}
+\subsection{Datasets and branch definition}
 \label{sec:data}
-Table~\ref{tab:datasets} lists the six datasets with their native modalities and the two branches that are analysed. The datasets are not interchangeable: they differ in modalities, task, number of classes and size. All counts are those printed by the repository after cleaning. Four further datasets, CH-SIMS, TMDB posters, CrisisMMD-Informative and a fashion-usage task, appear only in the repository's transfer pools (Section~\ref{sec:pred}); their clean results are summarised in Table~\ref{tab:external}.
+The six main datasets cover three modality settings (Table~\ref{tab:datasets}): audio--video for CREMA-D and RAVDESS, audio--video--text for CMU-MOSI and CMU-MOSEI, and image--text for MM-IMDb and UPMC-Food101. They also differ in task, number of classes and size, and each one is processed by its own notebook. Four further datasets enter only the transfer analyses: CH-SIMS \cite{yu2020chsims}, TMDB posters, CrisisMMD \cite{alam2018crisismmd} with its informativeness label, and a fashion-usage task built from product images and titles. TMDB and the fashion corpus were taken from the Hugging Face Hub. Four more datasets, MUStARD \cite{castro2019mustard}, SEMAINE \cite{mckeown2012semaine}, IEMOCAP \cite{busso2008iemocap} and MELD \cite{poria2019meld}, serve only the confirmation test (Section~\ref{sec:pred}).
 
-The framework compares two branches, so the tri-modal sentiment corpora are analysed with a speech branch, which holds the acoustic and the lexical view of what is said, and a video branch. For CMU-MOSI the words are obtained from the audio with Whisper-large-v3 \cite{radford2023whisper} (word error rate 0.203 against the reference transcripts, which never enter a model). The CMU-MOSEI release contains no raw media, so the released COVAREP, Facet and OpenFace features and the released transcripts are used. The sentiment results therefore describe speech-versus-face fusion; a three-view decomposition in Section~\ref{sec:rq1} separates the acoustic, lexical and visual contributions. Emotion and sentiment splits are actor-, speaker- or video-disjoint and are re-drawn for every seed, so their seeds vary both the split and the training randomness. The image--text datasets use their official splits, so their seeds vary the training randomness only.
+The framework compares two branches, $a$ and $b$. For the tri-modal sentiment corpora, branch $a$ is a \emph{speech} branch that holds the acoustic and the lexical view of what is said, and branch $b$ is the video. The words of CMU-MOSI are transcribed from the audio with Whisper-large-v3 \cite{radford2023whisper} at a word error rate of 0.203; the released transcripts serve only as a reference and enter no model. The CMU-MOSEI release has no raw media, so its released acoustic and visual features and its transcripts are used. The sentiment results therefore describe the fusion of speech with the face. Section~\ref{sec:rq1} separates the acoustic, lexical and visual contributions.
+
+Splits are disjoint in actors, speakers or videos for the emotion and sentiment datasets and are re-drawn for every seed, so their seeds vary both the split and the training. The image--text datasets keep their official splits, so their seeds vary the training only.
 
 \input{tables/tab1_datasets.tex}
 
-\subsection{Dataset-specific preprocessing and architectures}
+\subsection{Preprocessing and frozen representations}
 \label{sec:prep}
-\textit{Cleaning.} Unpaired, corrupted and short ($<0.5$\,s) clips, clips whose audio and video lengths differ by more than 0.2\,s, and exact duplicates were removed. For UPMC-Food101, 1{,}054 training or development pairs that duplicate a test pair were also removed. Sentiment segments labelled exactly zero were dropped, which is the usual binary protocol.
+\textit{Cleaning.} Clips that were unpaired, unreadable or shorter than 0.5\,s, clips whose audio and video lengths differ by more than 0.2\,s, and exact duplicates were removed. Sentiment segments with a score of zero were dropped, as is usual in the binary protocol. For UPMC-Food101, 1{,}054 training or development pairs that duplicate a test pair were removed as well.
 
-\textit{Encoders.} All encoders are pretrained and frozen, and their weights were fingerprinted with SHA-256 before and after feature extraction. Table~\ref{tab:arch} gives the selected representation for every branch. The encoder and the pooling were chosen per branch on the validation Macro-F1 of a probe (an MLP probe for the emotion datasets, a ridge probe for the image--text datasets; Table~\ref{tab:encoders}); for the sentiment datasets all feature blocks of a branch are used after per-block PCA. A lineage table in the repository records the pretraining data of every encoder. SiEBERT \cite{hartmann2023siebert}, XLM-T and the FER-tuned ViT were trained with affect labels of other corpora and are flagged as such.
+\textit{Audio--video emotion.} Speech is resampled to 16\,kHz. WavLM and HuBERT candidates are pooled over layers and time. Eight frames are sampled per clip; CREMA-D uses a centre crop and RAVDESS a crop around the detected face. The image and video encoders CLIP, a facial-expression ViT, VideoMAE and R3D-18 are compared as candidates.
 
-\textit{Standardisation and reduction.} Features are standardised with training-split statistics and clipped to $[-5,5]$. For the sentiment datasets each feature block is additionally reduced by a whitened PCA fitted on the training split.
+\textit{Audio--video--text sentiment.} The speech branch joins acoustic blocks (prosody, WavLM and Whisper encoder states for CMU-MOSI, COVAREP for CMU-MOSEI) with sentence embeddings of the words. The video branch joins CLIP and facial-expression features for CMU-MOSI and the released Facet and OpenFace features for CMU-MOSEI. Every block is reduced by its own whitened PCA, fitted on the training split, so that a small informative block is not hidden by a large one.
 
-\textit{Controlled degradation.} To vary unimodal quality, each branch is degraded after standardisation, in the training, validation and test splits alike, by
+\textit{Image--text.} Plots, page texts and images are embedded by four text encoders and three (MM-IMDb) or four (UPMC-Food101) image encoders. The two best encoders of each branch are concatenated.
+
+\textit{Encoder choice.} All encoders are pretrained and frozen, and their weights were fingerprinted before and after feature extraction. For the emotion datasets the encoder and its pooling were chosen by the validation Macro-F1 of an MLP probe, and for the image--text datasets by a ridge probe on the official validation split (Table~\ref{tab:encoders}). For the sentiment corpora all blocks are used, so nothing is selected per block. SiEBERT \cite{hartmann2023siebert}, XLM-T \cite{barbieri2021xlmt} and the facial-expression ViT were trained with affect labels of \emph{other} corpora and are flagged in the encoder lineage of the repository. Table~\ref{tab:arch} lists the selected representation, the head and the training settings of every dataset.
+
+\textit{Standardisation and controlled degradation.} Features are standardised with training statistics and clipped to $[-5,5]$. To vary unimodal quality, Gaussian noise is then added to each branch in the training, validation and test splits alike:
 \begin{equation}
 \tilde{\mathbf{x}}_k=\mathbf{x}_k+\sigma_k\boldsymbol{\varepsilon},\qquad \boldsymbol{\varepsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I}),\qquad \sigma_k\in\{0,1,2,4\},
 \label{eq:noise}
 \end{equation}
-which gives $4\times4=16$ conditions per seed. The clean condition is $\sigma_a=\sigma_b=0$.
+for $k\in\{a,b\}$, which gives $4\times4=16$ conditions per seed. The \emph{clean} condition has $\sigma_a=\sigma_b=0$.
 
 \input{tables/tab_architectures.tex}
 
-\subsection{A low-resource protocol by design}
-\label{sec:lowres}
-The study deliberately works in a low-resource regime: every encoder is frozen (as in \cite{hurt2026}), each encoder is run once per sample, and only small heads are trained. This choice serves the research question. A forecast that is supposed to save the cost of training fusion networks must itself be cheap, so it is built from the two unimodal heads that a practitioner trains anyway to know the unimodal baseline. Where the repository recorded it, a head has between 25 thousand and 2.3 million parameters and trains in 0.5 to 10 seconds per episode (Table~\ref{tab:cost}); the three ensembles add no new network, and the diagnostics are counts and averages over the validation predictions. The repository also measured what encoder fine-tuning would cost. On the standard splits of CMU-MOSI and CMU-MOSEI, fine-tuning trained 363.5 and 559.9 million encoder parameters and took about 14.2 and 24.1 GPU minutes per seed, against 7.5 and 11.1 minutes for the frozen pipeline. It did not change any verdict (Section~\ref{sec:sens}). The frozen regime therefore gives a clean and affordable test bed in which the unimodal quality, and not the encoder training, decides the result.
-
-\subsection{Unimodal learning}
+\subsection{Unimodal heads}
 \label{sec:uni}
-Each branch $k\in\{a,b\}$ has a classifier $f_k$ that maps the frozen representation $\mathbf{x}_k$ to logits $\mathbf{s}_k=f_k(\mathbf{x}_k)$ and probabilities $\mathbf{p}_k=\operatorname{softmax}(\mathbf{s}_k)$ (element-wise sigmoid for MM-IMDb). The head is a one-hidden-layer MLP whose width, loss and optimisation settings follow the dataset (Table~\ref{tab:arch}). All heads are trained with AdamW and stopped early on validation Macro-F1. The unimodal option of a decision rule is the branch with the higher \emph{validation} Macro-F1, $u=\argmax_k\mathrm{F1}_{\mathrm{val}}(f_k)$, so that no test information enters the choice.
+Each branch $k\in\{a,b\}$ has a classifier $f_k$ that maps the representation $\tilde{\mathbf{x}}_k$ to logits $\mathbf{s}_k=f_k(\tilde{\mathbf{x}}_k)$ and probabilities $\mathbf{p}_k=\operatorname{softmax}(\mathbf{s}_k)$; MM-IMDb uses an element-wise sigmoid. The head is an MLP with one hidden layer. It is trained with AdamW and a class-weighted loss and stopped early on validation Macro-F1. The stay-unimodal option is the branch with the higher \emph{validation} Macro-F1,
+\begin{equation}
+u=\argmax_{k\in\{a,b\}}\mathrm{F1}_{\mathrm{val}}(f_k),
+\label{eq:u}
+\end{equation}
+so no test information enters the choice. Over the 432 episodes, $u$ was also the better branch on the test split in at least 93\% of the episodes of every dataset.
 
-\subsection{Ensemble learning}
+\subsection{Decision-level ensembles}
 \label{sec:ens}
-The ensembles combine the two trained unimodal heads at the decision level and train no new network. \emph{Logit averaging} predicts with $\operatorname{softmax}\big((\mathbf{s}_a+\mathbf{s}_b)/2\big)$. \emph{Weighted logits} use
+The three ensembles combine the trained heads and add no network. \emph{Logit averaging} predicts with $\operatorname{softmax}((\mathbf{s}_a+\mathbf{s}_b)/2)$. \emph{Weighted logits} use
 \begin{equation}
 \operatorname{softmax}\big(w\,\mathbf{s}_a+(1-w)\,\mathbf{s}_b\big),\qquad w\in\{0,0.05,\dots,1\},
 \label{eq:wl}
 \end{equation}
-where $w$ maximises the validation Macro-F1 and ties are resolved towards the $w$ nearest to 0.5. Since $w=0$ and $w=1$ are allowed, weighted logits can fall back to a single branch. \emph{Stacking} fits a meta-classifier on the validation logits. For the emotion and sentiment datasets it is a class-balanced logistic regression ($C=1$) on the concatenated logits $[\mathbf{s}_a;\mathbf{s}_b]$. The MM-IMDb (per-genre logistic regression) and UPMC-Food101 (calibrated logit combination fitted by L-BFGS) variants are listed in Table~\ref{tab:arch}; both are cross-fitted in three folds of the validation split, so that the validation predictions of the stacker are out-of-fold. The weight $w$ and the stacking parameters are the only quantities that the ensembles learn from validation data.
+where $w$ maximises the validation Macro-F1 and ties go to the value nearest to 0.5. The limits $w=0$ and $w=1$ return a single branch, so this ensemble contains the unimodal option. \emph{Stacking} fits a meta-classifier on the validation logits: a class-balanced logistic regression for the emotion and sentiment datasets, one logistic regression per genre for MM-IMDb, and a calibrated logit combination $\operatorname{softmax}(\alpha\mathbf{s}_a+\beta\mathbf{s}_b+\mathbf{c})$ for UPMC-Food101. The mixing weight and the stacking parameters are all that the ensembles learn, and they learn it from validation data.
 
-\subsection{Multimodal fusion}
+\subsection{Fusion networks}
 \label{sec:fusion}
-The fusion networks are trained on the frozen branch features $\mathbf{x}_a,\mathbf{x}_b$ with the same loss, optimiser and early stopping as the unimodal heads. \emph{Concat-MLP} applies the head to $[\mathbf{x}_a;\mathbf{x}_b]$. The \emph{gated multimodal unit} (GMU) \cite{arevalo2017gmu} computes
+Fusion networks are trained on the features of both branches with the same loss, optimiser and stopping rule as the unimodal heads. \emph{Concat-MLP} applies the head to $[\tilde{\mathbf{x}}_a;\tilde{\mathbf{x}}_b]$. The \emph{gated multimodal unit} (GMU) \cite{arevalo2017gmu} classifies
 \begin{equation}
 \begin{aligned}
-\mathbf{h}&=\mathbf{z}\odot\tanh(W_a\mathbf{x}_a)+(1-\mathbf{z})\odot\tanh(W_b\mathbf{x}_b),\\
-\mathbf{z}&=\sigma\big(W_z[\mathbf{x}_a;\mathbf{x}_b]\big),
+\mathbf{h}&=\mathbf{g}\odot\tanh(W_a\tilde{\mathbf{x}}_a)+(1-\mathbf{g})\odot\tanh(W_b\tilde{\mathbf{x}}_b),\\
+\mathbf{g}&=\sigma\big(W_g[\tilde{\mathbf{x}}_a;\tilde{\mathbf{x}}_b]\big).
 \end{aligned}
 \label{eq:gmu}
 \end{equation}
-and classifies $\mathbf{h}$. \emph{Cross-attention} projects each pooled vector into four tokens, applies multi-head attention with four heads in both directions (token width 64 for the emotion and sentiment datasets, 128 for the image--text datasets), normalises, mean-pools and concatenates the two streams. \emph{Attention fusion} projects both branches to a common width and combines them with softmax modality weights predicted from the inputs. \emph{EmbraceNet} \cite{choi2019embracenet} maps each branch through a docking layer of width 128 and, for every output dimension, takes the value of one branch chosen at random with probability 0.5 during training; at test time the two docked vectors are averaged. \emph{Sequence cross-attention} keeps temporal structure: 16 audio segments attend to the video frames and vice versa at width 128. Table~\ref{tab:arch} and Table~\ref{tab:performance} show which networks each notebook implements. Five methods are common to all six datasets: the three ensembles, concat-MLP and cross-attention.
+\emph{Cross-attention} projects each pooled vector to four tokens and applies four-head attention in both directions, followed by normalisation, mean pooling and concatenation. \emph{Attention fusion} projects both branches to a common width and combines them with softmax weights predicted from the inputs \cite{lian2024merbench}. \emph{EmbraceNet} \cite{choi2019embracenet} projects each branch to 128 units and, during training, takes every unit from one branch at random; at test time the two projections are averaged. \emph{Sequence cross-attention} keeps the temporal order: 16 audio segments attend to eight video frames and the reverse. Not every network suits every dataset (Table~\ref{tab:arch}). Five methods are available on all datasets and carry the cross-dataset analyses: the three ensembles, concat-MLP and cross-attention.
 
-\subsection{Prediction-level diagnostics (S0--S5)}
+\subsection{Fusion gain and episodes}
+\label{sec:gain}
+Let $\mathcal{M}_d$ be the set of ensemble and fusion methods implemented for dataset $d$. For a method $m\in\mathcal{M}_d$ the fusion gain is
+\begin{equation}
+\Dgain_m=\mathrm{F1}_{\mathrm{test}}(m)-\max_{k\in\{a,b\}}\mathrm{F1}_{\mathrm{test}}(f_k),
+\label{eq:gain}
+\end{equation}
+with F1 the Macro-F1 score, averaged over genres for MM-IMDb. The reference is the better branch \emph{on the test split}, which makes $\Dgain_m$ conservative: a method is credited only for what it adds to the branch that turned out to be better. Gains and errors are given in points, that is, Macro-F1 times 100.
+
+An episode is a triple (seed, $\sigma_a$, $\sigma_b$). A unimodal head depends only on its own branch, so its predictions are the same for every noise level of the other branch; the fusion networks are trained anew in every episode. Sixteen conditions and five seeds give 80 episodes per dataset, and two seeds give 32 for UPMC-Food101, 432 in total. The four external datasets add 224 episodes under the protocol of their host notebook.
+
+\subsection{Prediction-level diagnostics S0--S5}
 \label{sec:diag}
-All diagnostics are computed on the $N$ validation samples from the predictions of $f_a$ and $f_b$ alone. Let $\hat y_{k,i}=\argmax_c p_{k,ic}$ be the predicted label of branch $k$ for sample $i$, $e_{k,i}=\mathbb{1}[\hat y_{k,i}\neq y_i]$ its error indicator, $c_{k,i}=\max_c p_{k,ic}$ its confidence, $\acc_k=1-\frac1N\sum_i e_{k,i}$ its accuracy, and $n_{rs}=\sum_i\mathbb{1}[e_{a,i}=r,\,e_{b,i}=s]$ the joint error counts. The six sets are nested; Table~\ref{tab:featuresets} summarises what each one adds, the relation to the gain that was expected beforehand, and its main limitation.
+All diagnostics are computed from the validation predictions of $f_a$ and $f_b$ on $N$ samples. Let $\hat y_{k,i}$ be the label predicted by branch $k$ for sample $i$, $e_{k,i}=\mathbb{1}[\hat y_{k,i}\neq y_i]$ its error, $c_{k,i}=\max_c p_{k,ic}$ its confidence, $\acc_k$ its accuracy, and $n_{rs}=\sum_i\mathbb{1}[e_{a,i}=r,\,e_{b,i}=s]$ the joint error counts. The six sets are nested (Table~\ref{tab:featuresets}).
 
-\textbf{S0, unimodal strength.} S0 contains $\acc_a$, $\acc_b$, the two Macro-F1 scores, the gaps $|\acc_a-\acc_b|$ and $|\mathrm{F1}_a-\mathrm{F1}_b|$, and $\acc_{\max}$, $\acc_{\min}$. It is the information that a practitioner already has after training the unimodal models.
+\textbf{S0, unimodal strength}, contains the accuracy and Macro-F1 of both branches, their absolute gaps, and the larger and smaller accuracy. A practitioner has these numbers as soon as the unimodal models are trained.
 
-\textbf{S1, loss ratio.} S1 adds
+\textbf{S1, loss ratio}, adds
 \begin{equation}
 \ell=\log\frac{\mathcal{L}_a}{\mathcal{L}_b},\qquad \mathcal{L}_k=-\frac1N\sum_{i=1}^{N}\log p_{k,i y_i},
 \label{eq:llr}
 \end{equation}
-the validation log-loss ratio used in \cite{burenko2026} to allocate ensemble members. It measures the relative quality of the probabilities rather than of the decisions.
+the validation log-loss ratio, which Burenko and Vetrov \cite{burenko2026} use to allocate ensemble members.
 
-\textbf{S2, information decomposition.} S2 adds the Williams--Beer partial information decomposition \cite{williams2010pid} of the predicted labels $(\hat Y_a,\hat Y_b)$ about $Y$, estimated from the empirical joint distribution and divided by the label entropy $H(Y)$:
+\textbf{S2, information decomposition}, adds the Williams--Beer partial information decomposition \cite{williams2010pid} of the predicted labels about $Y$, estimated from their joint histogram and divided by the label entropy $H(Y)$:
 \begin{equation}
 \begin{aligned}
 R&=\sum_y p(y)\min_{k} I_{\mathrm{spec}}(y;\hat Y_k),\\
@@ -240,202 +293,209 @@ S&=I(\hat Y_a,\hat Y_b;Y)-I(\hat Y_a;Y)-I(\hat Y_b;Y)+R .
 \end{aligned}
 \label{eq:pid}
 \end{equation}
-$R$ is the redundant, $U_k$ the unique and $S$ the synergistic information. Because the decomposition is applied to predicted labels and not to the features, it needs no specialised estimator, which is the difficulty noted for PID in \cite{liang2023pid}; the price is that information in the confidences is ignored.
+$R$ is the redundant, $U_k$ the unique and $S$ the synergistic information. Working on predicted labels avoids the specialised estimators that PID needs on features \cite{liang2023pid}. The price is that information in the confidences is ignored.
 
-\textbf{S3, error dependence.} S3 adds the $\phi$ coefficient (Pearson correlation) of $(e_a,e_b)$, Cohen's $\kappa$ and the disagreement rate $\frac1N\sum_i\mathbb{1}[\hat y_{a,i}\neq\hat y_{b,i}]$ of the predicted labels, the double fault $n_{11}/N$, Yule's $Q$ and the oracle headroom $H$:
+\textbf{S3, error dependence}, adds the $\phi$ coefficient of $(e_a,e_b)$, Cohen's $\kappa$ and the disagreement rate of the predicted labels, the double fault $n_{11}/N$, Yule's $Q$ and the oracle headroom $H$:
 \begin{equation}
 \begin{aligned}
 Q&=\frac{\tilde n_{00}\tilde n_{11}-\tilde n_{01}\tilde n_{10}}{\tilde n_{00}\tilde n_{11}+\tilde n_{01}\tilde n_{10}},\qquad \tilde n_{rs}=n_{rs}+\tfrac12,\\
-H&=\frac1N\sum_{i=1}^{N}\mathbb{1}\big[\neg(e_{a,i}\wedge e_{b,i})\big]-\acc_{\max}.
+H&=\Big(1-\frac{n_{11}}{N}\Big)-\acc_{\max}.
 \end{aligned}
 \label{eq:q}
 \end{equation}
-$H$ is the accuracy that a perfect per-sample selector would add to the better branch. For interpretation only we also report $H_{\mathrm{ind}}=\acc_{\min}(1-\acc_{\max})$, the headroom expected if the two branches erred independently; $H<H_{\mathrm{ind}}$ means that the branches fail together more often than independent classifiers would. Disagreement and double fault are among the diversity measures whose link to ensemble accuracy was found to be weak in \cite{kuncheva2003diversity}, which is why they are tested here rather than assumed.
+$H$ is the accuracy that a perfect per-sample selector would add to the better branch. For interpretation we also report $H_{\mathrm{ind}}=\acc_{\min}(1-\acc_{\max})$, the headroom expected from independent errors. $H<H_{\mathrm{ind}}$ means that the branches fail together more often than independent classifiers would.
 
-\textbf{S4, confidence-based error identification.} S4 asks whether the errors that the other branch could correct can be found from confidence. It adds the cross-AUROCs $\AUROC(e_b;c_a)$ and $\AUROC(e_a;c_b)$, the self-AUROCs $\AUROC(e_a;1-c_a)$ and $\AUROC(e_b;1-c_b)$, and the rescue rates
+\textbf{S4, confidence-based error identification}, asks whether confidence can locate the errors that the other branch could correct. It adds the cross-AUROCs $\AUROC(e_b;c_a)$ and $\AUROC(e_a;c_b)$, the self-AUROCs $\AUROC(e_k;1-c_k)$, and two rescue rates
 \begin{equation}
-\begin{aligned}
-r_{a\to b}&=\frac1N\sum_{i=1}^{N} e_{b,i}\,(1-e_{a,i})\,\mathbb{1}[c_{a,i}>c_{b,i}],\\
-r_{b\to a}&=\frac1N\sum_{i=1}^{N} e_{a,i}\,(1-e_{b,i})\,\mathbb{1}[c_{b,i}>c_{a,i}],
-\end{aligned}
+r_{a\to b}=\frac1N\sum_{i=1}^{N} e_{b,i}\,(1-e_{a,i})\,\mathbb{1}[c_{a,i}>c_{b,i}],
 \label{eq:rescue}
 \end{equation}
-that is, the share of samples on which one branch is wrong, the other is right, and the correct branch is also the more confident one. The rescue rate of the stronger branch's errors is the part of the headroom that a confidence-based combination can reach.
+with $r_{b\to a}$ defined by exchanging $a$ and $b$. A rescue rate is the share of samples on which one branch is wrong while the other is both right and more confident. It is the part of the headroom that a confidence-based combination can reach.
 
-\textbf{S5, calibration.} S5 adds, per branch, the ten-bin expected calibration error of the top-label confidence \cite{guo2017calibration}, the Brier score $\frac1N\sum_i\lVert\mathbf{p}_{k,i}-\mathbf{e}_{y_i}\rVert^2$ with $\mathbf{e}_{y_i}$ the one-hot label, and the over-confidence $\bar c_k-\acc_k$.
+\textbf{S5, calibration}, adds for each branch the ten-bin expected calibration error \cite{guo2017calibration}, the Brier score and the over-confidence $\bar c_k-\acc_k$.
 
-\textit{Multi-label case.} For MM-IMDb the genre decisions use the validation-tuned thresholds, accuracy is the macro balanced accuracy, the confidence of a decision is $\max(p,1-p)$, every diagnostic is averaged over the 23 genres, and over-confidence is the mean probability minus the label rate. The names of the features are kept, but their scales differ from those of the single-label datasets, which matters when datasets are pooled (Section~\ref{sec:lodo}).
+\textit{Multi-label case.} For MM-IMDb, genre decisions use thresholds tuned on validation data, accuracy is the macro balanced accuracy, and error-based diagnostics are averaged over the 23 genres. The feature names are kept, but their scales differ from those of the single-label datasets. This matters when datasets are pooled (Section~\ref{sec:lodo}).
 
 \input{tables/tab_featuresets.tex}
 
-\subsection{Fusion-gain formulation}
-\label{sec:gain}
-A dataset $d$ provides paired samples of branches $a$ and $b$ with training, validation and test splits. Let $\mathcal{M}_d$ be the set of ensemble and fusion methods implemented for $d$. For a method $m\in\mathcal{M}_d$ the outcome is the test fusion gain
-\begin{equation}
-\Dgain_m \;=\; \mathrm{F1}_{\mathrm{test}}(m) \;-\; \max_{k\in\{a,b\}} \mathrm{F1}_{\mathrm{test}}(f_k),
-\label{eq:gain}
-\end{equation}
-with F1 the Macro-F1 score (macro over genres for MM-IMDb). The reference is the better branch \emph{on the test split}, which makes $\Dgain_m$ conservative: a method is credited only for what it adds to the branch that turned out to be better. An \emph{episode} is a triple (seed, $\sigma_a$, $\sigma_b$) in which the two unimodal heads, all ensembles and all fusion networks are trained anew on the features of Eq.~\eqref{eq:noise}. Sixteen conditions and five seeds give 80 episodes per dataset, 32 for UPMC-Food101 with two seeds, and 432 in total. Every episode stores the vector $\mathbf{z}$ of validation diagnostics, the test scores of all options and $\Dgain_m$ for all methods. The forecasting problem is to learn, for each method, a regressor $g_m:\mathbf{z}\mapsto\hat\Dgain_m$ on some episodes and to predict $\Dgain_m$ on others.
-
-\subsection{Cross-dataset forecasting and leave-one-dataset-out validation}
+\subsection{Gain predictors and validation schemes}
 \label{sec:pred}
-\textit{Predictors.} One regressor per method maps $\mathbf{z}$ to $\Dgain_m$: a \emph{mean-gain baseline} that predicts the training mean, \emph{ridge} regression on standardised inputs with the penalty chosen by internal cross-validation over 15 values in $[10^{-2},10^{3}]$, and a \emph{random forest} with 100 trees and at least three samples per leaf. Each regressor is fitted separately for every feature set S0--S5.
+\textit{Predictors.} One regressor per method maps the diagnostic vector $\mathbf{z}$ to $\Dgain_m$. The \emph{mean-gain baseline} predicts the training mean. \emph{Ridge} regression selects its penalty by internal cross-validation from 15 values in $[10^{-2},10^{3}]$. The \emph{random forest} has 100 trees with at least three samples per leaf. Inputs are standardised on the training folds, and a separate model is fitted for each feature set.
 
-\textit{Within-dataset schemes.} Leave-one-condition-out (LOCO) holds out one of the 16 noise conditions with all its seeds, and leave-one-seed-out (LOSO) holds out all episodes of one seed.
+\textit{Within a dataset.} Leave-one-condition-out (LOCO) holds out one of the 16 noise conditions with all its seeds. Leave-one-seed-out (LOSO) holds out all episodes of one seed. The two schemes answer different questions: LOCO asks whether the forecast interpolates to a new quality level, and LOSO whether it holds for a new split or training run.
 
-\textit{Repository LODO.} The notebooks ran LODO on small pools with one external partner or three external datasets: CMU-MOSI with a binary-valence version of CREMA-D, CMU-MOSEI with CH-SIMS, and each image--text dataset with TMDB-Posters, CrisisMMD-Informative and Fashion-Usage. The CREMA-D--RAVDESS pool was specified but not run. These runs carry the pre-registered hypothesis H6.
+\textit{Transfer pools of the pre-specified design.} The notebooks ran LODO on small pools: CMU-MOSI with a binary-valence version of CREMA-D, CMU-MOSEI with CH-SIMS, and each image--text dataset with TMDB, CrisisMMD and Fashion. These runs carry H6 and H7a. A CREMA-D--RAVDESS pool was specified but not run.
 
-\textit{Six-dataset LODO.} No repository pool contains all six datasets. We therefore add a LODO over the six datasets, computed from the released episode tables with the same features and regressor settings. Each fold trains on the episodes of five datasets (352 or 400 episodes) and tests on the sixth, for the five methods common to all datasets. This analysis was added after the repository results had been seen; it was not pre-registered and is exploratory.
+\textit{Six- and ten-dataset LODO.} No pool of the original design contains all six datasets. We therefore computed, from the released episode tables and with unchanged features and regressor settings, a LODO over the six main datasets and a second one that adds CH-SIMS, TMDB, CrisisMMD and Fashion. Each fold trains on all datasets but one and tests on the remaining dataset, for the five shared methods. External datasets that occur in two image--text pools are taken from the MM-IMDb pool, which has more seeds, and the valence version of CREMA-D is left out because it repeats clips of a main dataset. These analyses were added after the results of the notebooks had been seen and are exploratory.
 
-\textit{Decision rule and regret.} Given the forecasts, the rule chooses
+\textit{Confirmation on four new datasets.} To test the exploratory result on data that played no part in finding it, we wrote a second protocol and stored its SHA-256 hash, together with those of the scripts, before any gain on the new datasets was computed. At that point only unimodal linear probes had been run, to choose usable features. The forecaster is the forest described above, fitted on the ten datasets and then left unchanged. The new datasets are MUStARD (sarcasm; words and voice), SEMAINE (sign of valence; speech and face), IEMOCAP (six emotions; words and voice) and MELD (seven emotions; words and voice). Text is encoded by a frozen RoBERTa-base model and by 300-dimensional word vectors. Audio and video are the feature vectors distributed with MUStARD and with the conversation benchmark of Majumder et al.\ \cite{majumder2019dialoguernn}; its text and IEMOCAP video vectors were left out because linear probes suggested that they had been trained on the labels. Heads, noise grid and shared methods follow the CMU-MOSEI protocol, which gives 304 episodes (five seeds, four for IEMOCAP). Splits are disjoint in dialogues, in clips for MUStARD and in sessions for IEMOCAP. The criteria are:
+\begin{itemize}
+\item \textbf{C1} (primary): RF-S3 has a lower mean MAE than RF-S0 and is better on at least three of the four datasets;
+\item \textbf{C2}: the same against the mean gain of the ten training datasets;
+\item \textbf{C3}: always using weighted logits has a mean regret no higher than that of the RF-S3 rule;
+\item \textbf{C4}: without noise, the best ensemble is at most 1.1 points behind the better fusion network on every dataset;
+\item \textbf{C5}: C1 also holds when quality is reduced by deleting 20, 40 or 60\% of the words at random instead of by Gaussian noise (MUStARD, SEMAINE and IEMOCAP; better on at least two).
+\end{itemize}
+C5 was added in a hashed addendum while the episodes were running and before any result had been read. With four datasets the smallest possible two-sided exact $p$ is 0.125, so C1--C5 are judged by their stated thresholds and not by a significance test.
+
+\subsection{Decision rule and regret}
+\label{sec:rule}
+Given the forecasts, the rule chooses
 \begin{equation}
 \begin{aligned}
 m^\dagger&=\argmax_{m}\big(\hat\Dgain_m-c_m\big),\\
-m^\star&=\begin{cases} m^\dagger & \text{if } \hat\Dgain_{m^\dagger}-c_{m^\dagger}>0,\\ u & \text{otherwise},\end{cases}
+m^\star&=\begin{cases} m^\dagger & \text{if } \hat\Dgain_{m^\dagger}-c_{m^\dagger}>0,\\ u & \text{otherwise,}\end{cases}
 \end{aligned}
 \label{eq:rule}
 \end{equation}
-with a cost $c_m$ of 0.005 for ensembles and 0.010 for fusion networks, which expresses that a more expensive option must promise a larger gain. The regret of a choice is
+with a cost $c_m$ of 0.5 points for an ensemble and 1.0 point for a fusion network, so that a more expensive option must promise a larger gain. The regret of a choice is
 \begin{equation}
 \mathrm{regret}(m^\star)=\max_{o\in\{u\}\cup\mathcal{M}}\mathrm{F1}_{\mathrm{test}}(o)-\mathrm{F1}_{\mathrm{test}}(m^\star).
 \label{eq:regret}
 \end{equation}
-The baselines are: always unimodal, always logit averaging, always concat-MLP, an accuracy-gap rule (concat-MLP if $|\acc_a-\acc_b|<0.05$, else $u$) and, under LODO, the constant option with the best cost-adjusted mean on the training datasets. We also report the agreement of the chosen family with the family that has the best cost-adjusted test score, and the top-1 accuracy of the method with the largest $\hat\Dgain_m$.
+We also report a \emph{net} regret in which the cost of every option is subtracted from its score.
 
-\textit{Leakage and validity audit.} Table~\ref{tab:leakage} lists every route by which information could leak from a test set into a model, a predictor or a decision, together with the safeguard used and the concern that remains. We found no path by which the test labels of a held-out dataset reach a model or a predictor; the remaining concerns make some estimates optimistic and are taken into account when the results are read.
+The rules are compared with fixed policies. The notebooks defined four baselines: always unimodal, always logit averaging, always concat-MLP, and an accuracy-gap rule that applies concat-MLP if $|\acc_a-\acc_b|<0.05$ and otherwise $u$. Under LODO they add the constant option with the best net mean on the training datasets. We extend this list by the other shared methods as fixed policies, \emph{including weighted logits}. This changes the reading of the results, because a strong fixed policy is the hardest competitor of any selection rule.
+
+\subsection{Metrics and statistical analysis}
+\label{sec:stats}
+\textit{Performance.} Macro-F1 is the primary metric. Accuracy, or micro-F1 for MM-IMDb, is reported in Appendix~\ref{app:comp}. Results are means $\pm$ sample standard deviation (SD) over seeds. The SD covers split and training variability for the emotion and sentiment datasets and training variability only for the image--text datasets. NR marks an SD that the source run did not store. No SD is estimated, imputed or borrowed from another row.
+
+\textit{Practical equivalence.} We use a region of practical equivalence (ROPE) of $\pm0.01$ Macro-F1 \cite{kruschke2018rope}. With a Student-$t$ posterior for the mean gain over seeds, a method is \emph{beneficial} or \emph{harmful} if at least 95\% of the posterior mass lies above or below the ROPE, \emph{equivalent} if 95\% lies inside it, and inconclusive otherwise.
+
+\textit{Forecasts.} Predictors are scored by MAE in points, by Spearman's $\rho$ computed per method and averaged, and by sign accuracy, the share of forecasts on the same side of $+0.01$ as the observed gain.
+
+\textit{Unit of analysis.} The Wilcoxon tests of H2, H3 and H6 pair the errors of episodes that share splits and heads. These observations are dependent, so the $p$-values are too small. We report them because they belong to the frozen criteria and do not base conclusions on them. In the six- and ten-dataset LODO the unit is the held-out dataset. Differences to S0 are tested with an exact sign-flip test, whose smallest two-sided $p$ is $2/2^{6}=0.031$ for six and $2/2^{10}=0.002$ for ten datasets, with Holm's correction over S1--S5 and a bootstrap interval over datasets. Forests are run with five random seeds and averaged. Dataset-level correlations use exact permutation $p$-values.
+
+\subsection{Cost regime and leakage audit}
+\label{sec:lowres}
+A forecast that is meant to save the cost of training fusion networks must itself be cheap. Every encoder is therefore frozen and run once per sample, and the diagnostics are counts and averages over validation predictions. Where the run time was recorded, a unimodal head has between 25~thousand and 2.3~million parameters and trains in 0.5 to 10~seconds (Table~\ref{tab:cost}). On the standard splits of CMU-MOSI and CMU-MOSEI, fine-tuning trained 363 and 560~million encoder parameters and took 14.2 and 24.1 GPU minutes per seed, against 7.5 and 11.1 minutes per seed for the frozen pipeline.
+
+Table~\ref{tab:leakage} lists the routes by which information could leak from a test set into a model, a predictor or a decision. No test label of a held-out dataset reaches a model or a predictor. The points marked as open can make some estimates optimistic and are taken into account when the results are read. The most relevant one concerns the emotion datasets: encoders and optimiser settings were selected on the validation actors of the first seeds, and because splits are re-drawn, some of these actors appear in the test splits of other seeds and folds. No label of a test split was used for its own model, but the absolute scores on these two datasets may be slightly optimistic.
 
 \input{tables/tab_leakage.tex}
 
-\subsection{Evaluation metrics and statistical analysis}
-\label{sec:stats}
-\textit{Performance.} Macro-F1 is the primary metric. Accuracy (Acc-2 for the sentiment datasets) and micro-F1 for MM-IMDb are reported as secondary metrics in Appendix~\ref{app:comp}. Results are given as mean $\pm$ sample standard deviation (SD) over seeds. For the emotion and sentiment datasets the SD reflects re-drawn splits and training randomness; for the image--text datasets it reflects training randomness only, and for UPMC-Food101 it rests on two seeds. NR marks an SD that the source run did not report; no SD is estimated or borrowed.
-
-\textit{Practical equivalence.} With a Student-$t$ posterior for the mean per-seed $\Dgain_m$, a method is \emph{beneficial} or \emph{harmful} if at least 95\% of the posterior mass lies above or below the ROPE of $\pm0.01$, \emph{equivalent} if 95\% lies inside it, and inconclusive otherwise \cite{kruschke2018rope}.
-
-\textit{Forecasts.} Predictors are scored by the MAE in Macro-F1 points, by Spearman's $\rho$ and Kendall's $\tau$ computed per method and averaged over methods, and by sign accuracy, the share of forecasts on the same side of $\pm0.01$ as the observed gain.
-
-\textit{Unit of analysis.} The repository's Wilcoxon tests for H2, H3 and H6 pair the absolute errors of episodes that share splits and heads. They treat dependent observations as independent, so their $p$-values are too small; we report them because they belong to the frozen criteria, but we do not lean on them. In the six-dataset LODO the unit is the held-out dataset ($n=6$). Comparisons with S0 use an exact sign-flip test over the six per-dataset MAE differences, whose smallest attainable two-sided $p$ is $2/64=0.031$, a bootstrap over datasets with $10^4$ resamples for the confidence interval, and Holm's correction over S1--S5. Dataset-level correlations use $n=6$ with exact permutation $p$-values. Seeds and episodes are never counted as datasets.
-
 %==========================================================================
-\section{Results and discussion}
+\section{Results}
 \label{sec:results}
 
-\subsection{Overall dataset-level performance}
+\subsection{When does combining two modalities help?}
 \label{sec:overall}
-Table~\ref{tab:performance} gives the clean test Macro-F1 of every method and Fig.~\ref{fig:forest} the corresponding gains with their intervals. The datasets fall into two groups. On CREMA-D, RAVDESS, MM-IMDb and UPMC-Food101 the best non-unimodal method beat the better branch by 7.9, 5.7, 5.6 and 9.6 points, and most methods were beneficial under the ROPE (7/8, 5/8, 6/6 and 6/6). On CMU-MOSI and CMU-MOSEI the best gains were 0.4 and 0.3 points. No method was beneficial there; five of six were practically equivalent to the speech branch on MOSEI, and on MOSI the fusion networks lost about one point with inconclusive verdicts. H0 therefore holds for four datasets and fails for the two sentiment corpora.
+Table~\ref{tab:performance} gives the clean test Macro-F1 of every method, and Fig.~\ref{fig:forest} shows the gains with their intervals. The datasets fall into two groups. On CREMA-D, RAVDESS, MM-IMDb and UPMC-Food101 the best combination beat the better branch by 7.9, 5.7, 5.6 and 9.6 points, and most methods were beneficial under the ROPE (7 of 8, 5 of 8, 6 of 6 and 6 of 6). On CMU-MOSI and CMU-MOSEI the best gains were 0.4 and 0.3 points and no method was beneficial. On CMU-MOSEI five of six methods were practically equivalent to the speech branch. On CMU-MOSI the three fusion networks lost about one point, with inconclusive verdicts. H0 therefore holds for four datasets and fails for the two sentiment corpora.
 
-The winning methods are simple. Weighted logits or logit averaging was best on CREMA-D, RAVDESS and MOSI. On MM-IMDb stacking tied the GMU (0.665), and on MOSEI weighted logits and attention fusion were tied (0.850 and 0.851). Only on Food101 did a fusion network, the GMU, lead the best ensemble by more than a point (1.1). Sequence cross-attention, the most expressive model, was the weakest fusion method on CREMA-D. The best ensemble minus the best fusion network was $+0.6$, $+0.7$, $+1.2$, $-0.0$, $-0.0$ and $-1.1$ points on the six datasets. The secondary metrics order the methods in the same way (Table~\ref{tab:secondary}), and the distribution of the gain over all noise conditions shows the same picture for the emotion datasets, with medians between about 5 and 9 points for every method on CREMA-D (Fig.~\ref{fig:boxplots}).
+The gain is not concentrated in a few classes. On MM-IMDb the GMU exceeded both branches on all 23 genres (Fig.~\ref{fig:classes}a), including the six genres in which the poster was more informative than the plot. On UPMC-Food101 it exceeded both branches on all 101 classes, by 7.0 points of F1 on average. On the emotion datasets the combination improved the weak classes of each branch, although fear and sadness remained hard (Fig.~\ref{fig:confusion}). The secondary metrics lead to the same two groups (Table~\ref{tab:secondary}).
 
-This separation between ensembles and feature fusion reflects two underlying mechanisms. First, because the frozen backbones already yield linearly separable representations, the unimodal heads produce well-calibrated logits; combining them with zero or one scalar parameter (logit averaging or weighted logits) reduces variance and down-weights a weaker or noisy branch without introducing thousands of extra fusion weights that overfit on smaller corpora (e.g., RAVDESS with 1{,}437 clips) or expressive temporal architectures (sequence cross-attention on CREMA-D). Second, GMU uniquely pulls ahead on Food101 because its modalities are nearly balanced (0.001 accuracy gap) with the highest mutual rescue rate (0.107) across 101 fine-grained classes: sample-dependent feature gating ($\mathbf{z}=\sigma(W_z[\mathbf{x}_a;\mathbf{x}_b])$) resolves closely related dishes that static global logit weights cannot separate. Conversely, when both emotion branches are degraded simultaneously in Section~\ref{sec:rq4}, neither unimodal logit is reliable alone, allowing feature-level fusion to recover surviving cross-modal cues.
+\input{tables/tab_performance.tex}
 
-\textit{Evidence beyond the six datasets.} The repository's transfer pools add four datasets that were run under the same protocol: CH-SIMS, TMDB posters, CrisisMMD and a fashion-usage task, and a binary-valence version of CREMA-D (Table~\ref{tab:external}). Combining helped on all of them, by 2.2 to 6.4 points, and the ranking of the two families did not change. Over the 14 dataset--pool settings of Tables~\ref{tab:performance} and~\ref{tab:external}, the best ensemble was ahead of the best fusion network or within 0.1 points in 11 settings, and it was never more than 1.1 points behind. In the frozen-encoder regime, a decision-level ensemble therefore captures almost all of what fusion delivers, without training a new network.
-
-These results agree with recent re-evaluations. Rheude et al.\ \cite{rheude2026} found no strong evidence that complex multimodal methods beat a simple baseline, and Burenko and Vetrov \cite{burenko2026} and Du et al.\ \cite{du2023unimodal} reported that unimodal ensembles match late fusion; we observe the same with frozen encoders on five of six datasets. The sentiment result is a case of the pattern described by Wang et al.\ \cite{wang2020hard} and Kenneth et al.\ \cite{kenneth2026}, in which a dominant modality leaves nothing for fusion to add, although here the weighted ensemble protects against the loss that symmetric fusion suffers. \textit{Competitiveness of the frozen protocol.} Table~\ref{tab:published} places the absolute scores next to published results. The comparison is not matched, because splits, preprocessing and encoders differ, but it shows that the cheap protocol is not a weak baseline. On MM-IMDb the frozen GMU head reached a Macro-F1 of 0.665, above the original GMU (0.541) and the fine-tuned MMBT (0.616), and the pre-registered benchmark check H7 was supported on both image--text datasets. On UPMC-Food101 the frozen heads reached an accuracy of 0.961, above the frozen-feature TMC (0.913) and the fine-tuned UniS-MMC (0.947). Part of this comes from modern encoders: zero-shot CLIP alone reached 0.906 on Food101, and web-scale pretraining may overlap with these web-collected datasets. On the acted emotion corpora the frozen ensembles reached 85.2\% and 87.8\% accuracy under actor-independent cross-validation, against 80.27\% and 88.11\% reported for an audio--video fusion model \cite{salas2025multimodal}; fear and sadness remain the hardest classes after combination (Fig.~\ref{fig:confusion}).
-
-\input{tables/tab2_performance.tex}
-\input{tables/tab_external.tex}
-\input{tables/tab_published.tex}
-
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig2_gain_forest.pdf}
-\caption{Clean fusion gain $\Dgain_m$ per method (mean over seeds with a Student-$t$ 95\% interval; two seeds for Food101). Shaded band: ROPE of $\pm1$ point.}
+\includegraphics[width=0.92\textwidth]{figures/fig2_gain_forest.pdf}
+\caption{Clean fusion gain $\Dgain_m$ per method (mean over seeds with a Student-$t$ 95\% interval; two seeds for UPMC-Food101). Shaded band: ROPE of $\pm1$ point.}
 \label{fig:forest}
-\end{figure}
+\end{figure*}
 
-\subsection{Unimodal performance and accuracy gap (RQ1)}
+\subsection{Ensembles against fusion networks}
+\label{sec:ensfus}
+\textit{Clean condition.} Weighted logits or logit averaging was best on CREMA-D, RAVDESS and CMU-MOSI. On MM-IMDb stacking equalled the GMU at 0.665, and on CMU-MOSEI weighted logits and attention fusion differed by 0.02 points. Only on UPMC-Food101 did a fusion network, again the GMU, lead the best ensemble by more than a point (1.1). Sequence cross-attention, the only network that sees the temporal order, was the weakest method on CREMA-D.
+
+\textit{External datasets.} The transfer pools add eight dataset--pool settings that were run under the same protocol (Table~\ref{tab:external}). Combining helped in all of them, by 2.2 to 6.4 points. Over the 14 settings of Tables~\ref{tab:performance} and~\ref{tab:external} the best ensemble was ahead of the best fusion network, or within 0.1 points of it, in 11 cases and was never more than 1.1 points behind.
+
+\textit{Downside.} Means hide what happens when an option fails. Table~\ref{tab:risk} therefore compares each shared method, used as a fixed policy, with the validation-selected branch over all noise conditions. Weighted logits had a positive mean gain in all 14 settings, lost more than one point in 3\% of the episodes, and never lost more than 5.1 points. Logit averaging, which gives a poor branch the same vote as a good one, lost up to 21.7 points. Concat-MLP and cross-attention lost more than one point in 27\% and 23\% of the episodes and had a negative mean gain in five and three settings. Stacking was the best policy on several image--text datasets but unreliable on RAVDESS, whose validation split is the smallest, and on Fashion in the MM-IMDb pool. The per-regime verdicts agree: weighted logits were beneficial or equivalent in 21 of 24 dataset--regime cells and harmful in none (Table~\ref{tab:rope}).
+
+\input{tables/tab_external.tex}
+\input{tables/tab_risk.tex}
+
+\subsection{Unimodal strength and accuracy gap (RQ1)}
 \label{sec:rq1}
-Table~\ref{tab:diagnostics} lists the clean validation diagnostics. The sentiment corpora have the largest accuracy gaps (0.33 and 0.18) and the smallest gains, and Food101 has the smallest gap (0.001) and the largest gain. Within every dataset the accuracy gap correlates negatively with the mean gain across episodes (Fig.~\ref{fig:diag}a; $\rho$ from $-0.38$ on MOSI to $-0.96$ on MM-IMDb). Part of this is built into the design, because the noise grid moves the gap. Across datasets the direction is the same, but with six datasets the correlation is not significant ($\rho=-0.77$, $p=0.10$; Table~\ref{tab:datasetcorr}).
+Accuracy-only features beat the mean-gain baseline within five datasets (H1; Table~\ref{tab:verdicts}). The reductions in MAE ranged from 9\% on CMU-MOSEI to 75\% on UPMC-Food101. H1 failed on CMU-MOSI with a rank correlation of 0.09: the gain there is close to zero in almost every condition, so there is little to rank. The accuracy gap correlated negatively with the mean gain in every dataset, from $\rho=-0.38$ on CMU-MOSI to $-0.96$ on MM-IMDb (Fig.~\ref{fig:diag}a). Part of this relation is built into the design, because the noise grid moves the gap.
 
-Accuracy-only features beat the mean-gain baseline within five datasets (H1; Table~\ref{tab:verdicts}), with MAE reductions from 9\% on MOSEI to 75\% on Food101. H1 failed on MOSI, where the rank correlation was 0.09: the gain is close to zero in almost every condition, so there is little to rank. The gap is thus informative, but mainly as a marker of the regime in which one branch dominates.
+Across datasets the direction is the same. The sentiment corpora have the largest gaps (0.33 and 0.18) and the smallest gains, and UPMC-Food101 has the smallest gap (0.001) and the largest gain (Table~\ref{tab:diagnostics}). With six datasets this correlation is not significant ($\rho=-0.77$, $p=0.10$).
 
-The three-view decomposition explains the sentiment case (Fig.~\ref{fig:threeview}). On MOSI the lexical view alone reached an Acc-2 of 0.896, the acoustic view 0.670 and the video branch 0.571. Combining the acoustic and the video view gave 0.651 to 0.665, no better than the acoustic view alone, and adding video to the lexical view gave 0.880 to 0.883. MOSEI behaves in the same way (lexical 0.859, acoustic 0.645, video 0.678, lexical with video 0.855); only the acoustic--video pair without words gained, by 1.9 points over video alone with logit averaging. Almost all usable information lies in the words, which are part of the speech branch. A large gap here means that one branch holds nearly all of the signal, which is the redundancy-dominated situation that Richter et al.\ \cite{richter2026beyond} describe as unimodal-sufficient.
+The three-view decomposition explains the sentiment case (Fig.~\ref{fig:threeview}). On CMU-MOSI the words alone reached an Acc-2 of 0.896, the acoustic view 0.670 and the video 0.571. Adding video to the words gave 0.880 to 0.883, and joining the acoustic view with the video gave 0.651 to 0.665, no better than the acoustic view alone. On CMU-MOSEI the corresponding values were 0.859, 0.645 and 0.678, and 0.855 for words with video. Only the pair of acoustic view and video, without words, gained there, by 1.9 points over the video. Almost all usable information lies in the words. A large gap thus marks a dataset in which one branch already holds nearly the whole signal, the situation that Richter et al.\ \cite{richter2026beyond} describe as unimodal-sufficient.
 
-\input{tables/tab3_diagnostics.tex}
+\input{tables/tab_diagnostics.tex}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=1\columnwidth]{figures/fig3_diagnostics_vs_gain.pdf}
-\caption{(a) Spearman correlation between validation diagnostics and the mean gain over methods, across the episodes of each dataset. (b) Validation oracle headroom $H$ (filled) and its independence reference $H_{\mathrm{ind}}$ (open) against the best clean gain (mean $\pm$ SD over seeds). Shaded: ROPE.}
+\includegraphics[width=0.86\textwidth]{figures/fig3_diagnostics_vs_gain.pdf}
+\caption{(a) Spearman correlation between validation diagnostics and the mean gain over methods, across the episodes of each dataset. (b) Validation headroom $H$ (filled) and its independence reference $H_{\mathrm{ind}}$ (open) against the best clean gain (mean $\pm$ SD over seeds). Shaded: ROPE. For MM-IMDb, $H$ is an accuracy per genre and the gain a Macro-F1, so the two axes are not comparable.}
 \label{fig:diag}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\begin{minipage}[t]{0.49\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/fig4a_mosi_three_view.png}\figlab{a} CMU-MOSI
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=0.88\linewidth]{figures/fig4a_mosi_three_view.png}\figlab{a} CMU-MOSI
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/fig4b_mosei_three_view.png}\figlab{b} CMU-MOSEI
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=0.88\linewidth]{figures/fig4b_mosei_three_view.png}\figlab{b} CMU-MOSEI
 \end{minipage}
-\caption{Three-view decomposition of the sentiment datasets in the clean condition (repository figures): test Acc-2 of single views and their combinations, mean $\pm$ SD over five seeds.}
+\caption{Three-view decomposition of the sentiment corpora in the clean condition: test Acc-2 of single views and of their combinations, mean $\pm$ SD over five seeds.}
 \label{fig:threeview}
-\end{figure}
+\end{figure*}
 
-\subsection{Prediction-level error dependence (RQ2)}
+\subsection{Error dependence within datasets (RQ2)}
 \label{sec:rq2}
-The errors of the two branches were moderately dependent on four datasets (Yule's $Q$ 0.28--0.33) and weakly on MOSI (0.10); the multi-label MM-IMDb value (0.85) is an average over genres and is not comparable. Within datasets, S3 improved on S0 (H2) for CREMA-D, RAVDESS, MOSEI and MM-IMDb by 7\% to 25\% in MAE. It did not for MOSI, and it was 22\% worse on Food101 (Table~\ref{tab:verdicts}). Under LOSO the forest gained 4\% to 13\% from S3 on MOSI, MOSEI and Food101, while ridge lost up to 9\% on CREMA-D and Food101 (Table~\ref{tab:within}). The benefit of the error-dependence features therefore depends on the dataset and on the regressor.
+The errors of the two branches were moderately dependent on four datasets (Yule's $Q$ between 0.28 and 0.33) and weakly dependent on CMU-MOSI (0.10). The value of 0.85 for MM-IMDb is an average over genres and is not comparable. Within datasets, S3 improved on S0 and met H2 on CREMA-D, RAVDESS, CMU-MOSEI and MM-IMDb, with MAE reductions of 7\% to 25\%. It did not meet H2 on CMU-MOSI, and on UPMC-Food101 it was 22\% worse. When whole seeds were held out the picture was mixed (Table~\ref{tab:within}): the forest gained 4\% to 13\% from S3 on CMU-MOSI, CMU-MOSEI and UPMC-Food101, whereas ridge regression lost 9\% on CREMA-D and UPMC-Food101. Inside a dataset, where the accuracy gap already explains most of the variation, the benefit of the additional features depends on the dataset and on the regressor.
 
-Across datasets, neither $Q$ ($\rho=-0.03$) nor the double fault ($\rho=-0.09$) nor the disagreement rate ($\rho=-0.20$) tracked the gain (Table~\ref{tab:datasetcorr}). This is the weak link between pairwise diversity and combined accuracy that Kuncheva and Whitaker \cite{kuncheva2003diversity} reported for classifier ensembles, now observed for modality branches. The oracle headroom $H$ was below its independence reference $H_{\mathrm{ind}}$ on every dataset (Fig.~\ref{fig:diag}b): the branches fail together more often than independent classifiers would. The size of this shortfall was unrelated to the gain ($\rho=-0.14$), whereas the headroom itself and the PID synergy ordered the datasets roughly as the gain did (both $\rho=0.71$, $p=0.14$). Error dependence thus adds information within most datasets but does not order the datasets by itself; Section~\ref{sec:lodo} tests it in combination with the other features. The diagnostics are also strongly redundant. On the sentiment datasets the accuracy gap, the unique information of the speech branch and its self-AUROC form one cluster, and the headroom, the double fault and the loss ratio a second one that is negatively correlated with the first (Fig.~\ref{fig:redundancy}).
-
-\input{tables/tab_dataset_corr.tex}
+Taken one at a time, the classical diversity measures did not order the datasets. Yule's $Q$, disagreement and double fault had dataset-level correlations of $-0.03$, $-0.20$ and $-0.09$ with the gain (Table~\ref{tab:diagnostics}). This is the weak link between pairwise diversity and combined accuracy that Kuncheva and Whitaker \cite{kuncheva2003diversity} reported for classifier ensembles, observed here for modality branches. Headroom and synergy ordered the datasets roughly as the gain did (both $\rho=0.71$, $p=0.14$). The headroom was below its independence reference on every dataset (Fig.~\ref{fig:diag}b), so the branches fail together more often than independent classifiers would.
 
 \subsection{Confidence-based error identification (RQ3)}
 \label{sec:rq3}
-H3, that S4 improves on S3, was supported only on RAVDESS and MOSI. S4 was worse on MM-IMDb ($-8\%$) and Food101 ($-12.5\%$; Table~\ref{tab:verdicts}). The share of validation headroom converted into clean gain was 0.64 on CREMA-D, 0.56 on RAVDESS and 0.86 on Food101, and below 0.1 on the sentiment corpora; MM-IMDb is not comparable because its $H$ is a balanced accuracy and its gain a Macro-F1. The emotion values are close to the converted fraction of 0.55 that Hurt \cite{hurt2026} reported for concatenation on CREMA-D and support the same conclusion: the oracle headroom is a ceiling of which roughly half is realised, and on the sentiment corpora almost none. The repository's own accuracy-based analysis of the sentiment datasets agrees. On MOSI the oracle accuracy was 0.942 against 0.888 for the speech branch, and no method converted more than about 5\% of this headroom; the fusion networks converted a negative share (Fig.~\ref{fig:oracle}).
+H3 was met only on RAVDESS and CMU-MOSI. S4 increased the error on MM-IMDb (8\%) and UPMC-Food101 (12.5\%), and on CMU-MOSEI its gain of 4.8\% missed the margin of 5\%. In the clean condition the best method converted 0.64 of the validation headroom into test gain on CREMA-D, 0.56 on RAVDESS and 0.86 on UPMC-Food101, but less than 0.1 on the sentiment corpora. The emotion values are close to the fraction of 0.55 that Hurt \cite{hurt2026} found for concatenation on CREMA-D. The headroom is therefore a ceiling and not a prediction. On CMU-MOSI the oracle accuracy was 0.942 against 0.888 for the speech branch, yet no method converted more than 5\% of this difference and the fusion networks lost accuracy (Fig.~\ref{fig:oracle}).
 
-Among the identification features, the rescue rate of the stronger branch's errors had the largest dataset-level correlation with the gain ($\rho=0.83$, $p=0.058$). It also correlated with episode-level conversion on CREMA-D (0.45), MM-IMDb (0.48) and MOSEI (0.26), but not on RAVDESS, MOSI or Food101. The self-AUROC of the stronger branch was negatively related or unrelated to conversion within datasets, but across the six datasets it ranked both the conversion share ($\rho=0.66$, $p=0.175$) and the gain ($\rho=0.77$, $p=0.103$; Table~\ref{tab:datasetcorr}) in the expected order. Calibration was moderate everywhere, with an expected calibration error of the stronger branch between 0.03 and 0.10; the weaker video branch of MOSI was clearly over-confident, while the weighted combination stayed close to the diagonal (Fig.~\ref{fig:reliability}). Confidence-based identification is a plausible ingredient of the gain, which is the idea behind trusted and uncertainty-aware fusion \cite{han2021trusted,tellamekala2024cold}, but as a predictor of the gain the evidence here is inconsistent and not significant.
+The rescue rate, which counts only the headroom that confidence can reach, had the largest dataset-level correlation with the gain ($\rho=0.83$, $p=0.058$). Calibration was moderate everywhere, with an expected calibration error of the stronger branch between 0.03 and 0.10 (Fig.~\ref{fig:reliability}). Confidence is a plausible ingredient of the gain, in line with trusted and uncertainty-aware fusion \cite{han2021trusted,tellamekala2024cold}, but as an additional predictor of the gain its evidence is inconsistent.
 
-\subsection{Fusion-family selection (RQ4)}
+\input{tables/tab_verdicts.tex}
+
+\subsection{Which family wins under which condition? (RQ4)}
 \label{sec:rq4}
-Table~\ref{tab:regime} shows which family is the cost-adjusted best option in each degradation regime. On CREMA-D, MM-IMDb and Food101 the unimodal option never won. On RAVDESS it won in 2\% of the episodes. On MOSI and MOSEI it won in 44\% and 52\% of the episodes, and most often when the video branch was degraded (60\% and 87\%). Between the two combining families the picture changes with the regime: ensembles were best in the clean condition on CREMA-D and MM-IMDb, fusion networks on Food101, and fusion networks became more frequent winners on the emotion datasets when both branches were degraded. The differences between the families are small, however. Averaged over all episodes, the ensemble and fusion families were within 1.3 points of each other on every dataset.
+Table~\ref{tab:regime} counts the cost-adjusted best family in each degradation regime. The unimodal option never won on CREMA-D, MM-IMDb and UPMC-Food101 and won in 2\% of the episodes on RAVDESS. On CMU-MOSI and CMU-MOSEI it won in 44\% and 52\% of the episodes, most often when the video was degraded (60\% and 87\%). Between the combining families the balance moved with the regime. Ensembles led in the clean condition on CREMA-D and MM-IMDb and fusion networks on UPMC-Food101, and on the emotion datasets fusion networks won more often when both branches were degraded (64\% and 69\%). The margins were small: averaged over all episodes, the two families were within 1.3 points of each other on every dataset.
 
-Fig.~\ref{fig:heatmaps} shows the gain per noise condition. On MM-IMDb the mean gain over methods was largest (7.3 points) when the stronger text branch was moderately degraded and the image branch clean, and slightly negative ($-0.4$) when text was clean and the image heavily degraded. On Food101 the gain stayed between 5.1 and 11.0 points in all conditions. On MOSEI a gain appeared only when the speech branch was heavily degraded and the video clean (3.5 points). On MOSI logit averaging lost up to 7.7 points when the video branch was noisy, while weighted logits stayed within 1.6 points of the better branch in every condition (means over seeds). This is the practical value of the validation-tuned weight: it removes the downside of combining with a weak branch.
+Fig.~\ref{fig:heatmaps} resolves the gain by noise level. On MM-IMDb the mean gain over methods was largest (7.3 points) when the stronger text branch was moderately degraded and the image clean, and slightly negative ($-0.4$) in the opposite corner. On UPMC-Food101 it stayed between 5.1 and 11.0 points in all conditions. On CMU-MOSEI a clear gain appeared only with heavily degraded speech and clean video (3.5 points). On CMU-MOSI logit averaging lost up to 7.7 points per condition when the video was noisy, while weighted logits stayed within 1.6 points of the better branch everywhere. The tuned weight removes most of the risk of adding a weak branch.
 
-Within a dataset, the predicted-gain selector beat the best constant selector by at least five points of top-1 accuracy on CREMA-D, RAVDESS, MOSEI and Food101 and tied it on MOSI and MM-IMDb (H4; Table~\ref{tab:verdicts}). On unseen datasets it did not: the top-ranked method was the test-best of the five shared methods in 14\% to 23\% of the episodes against 18\% for the constant chosen on the training datasets, and family agreement was 44\% to 68\% against 61\% (Table~\ref{tab:decisions}). The diagnostics do not tell whether an ensemble or a fusion network will win on a new dataset. Since the two families were close everywhere, this matters less than the decision whether to combine at all. The cost of the options points the same way: the ensembles reuse the two unimodal heads, whereas the GMU doubles the number of head parameters and cross-attention takes the longest to train (Table~\ref{tab:cost}).
-
-\input{tables/tab4_hypotheses.tex}
+Within a dataset the best forecast selector exceeded the best constant selector by at least five points of top-1 accuracy on four datasets and tied with it on two (H4). On unseen datasets the top-ranked method was the test-best of the five shared methods in only 14\% to 23\% of the episodes. The diagnostics do not tell which method will win on a new dataset. Because the leading methods lie close together, this matters less than the question of how much combining will bring at all.
 
 \input{tables/tab_regime.tex}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\begin{minipage}[t]{0.49\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figA1c_mosi_delta_heatmaps.png}\figlab{a} CMU-MOSI
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA1c_mosi_delta_heatmaps.png}\figlab{a} CMU-MOSI
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figA1b_mosei_delta_heatmaps.png}\figlab{b} CMU-MOSEI
-\end{minipage}\\[4pt]
-\begin{minipage}[t]{0.49\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figA1a_mmimdb_delta_heatmaps.png}\figlab{c} MM-IMDb
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA1b_mosei_delta_heatmaps.png}\figlab{b} CMU-MOSEI
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA1a_mmimdb_delta_heatmaps.png}\figlab{c} MM-IMDb
 \end{minipage}\hfill
-\begin{minipage}[t]{0.49\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figA1d_food101_delta_heatmaps.png}\figlab{d} UPMC-Food101
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA1d_food101_delta_heatmaps.png}\figlab{d} UPMC-Food101
 \end{minipage}
-\caption{Mean fusion gain per method as a function of the noise level of the two branches (repository figures; mean over seeds). The clean condition is the lower left cell of each panel.}
+\caption{Mean fusion gain per method as a function of the noise level of the two branches (mean over seeds, Macro-F1 units). The row and column with $\sigma=0$ hold the conditions in which one branch is clean.}
 \label{fig:heatmaps}
-\end{figure}
+\end{figure*}
 
-\subsection{Leave-one-dataset-out forecasting results}
+\subsection{Forecasting the gain on unseen datasets (RQ2, transfer)}
 \label{sec:lodo}
-The repository's pre-registered transfer tests (H6) failed on all four datasets where they were run (Table~\ref{tab:verdicts}). In the sentiment and MM-IMDb pools the failure is dominated by ridge regression, whose error exceeded 100 points on some held-out datasets when error-dependence features left the range seen in training (Table~\ref{tab:lodoA2}). The forest did not fail in this way, but it did not beat S0 either.
+\textit{Pre-specified pools.} H6 failed in all four pools (Table~\ref{tab:verdicts}). The pools contain two to four datasets, and in the CMU-MOSI and MM-IMDb pools ridge regression extrapolated to errors far outside the range of the data (Table~\ref{tab:lodoA2}). The forest did not fail in this way but did not improve on S0 consistently either.
 
-Table~\ref{tab:lodo} gives the six-dataset LODO. Every forest beat the mean-gain baseline (4.47 points), and the S0 forest did so on all six held-out datasets (sign-flip $p=0.031$). PID features lowered the forest MAE from 3.80 to 2.88 points and error dependence to 2.53; S4 and S5 added nothing further. Against S0, the S3 forest reduced the MAE by 1.15 points (bootstrap 95\% interval $-2.11$ to $-0.27$), about 30\%, and was better on five of six held-out datasets. The exact test gives $p=0.094$, and 0.31 after Holm's correction, which is not significant with six datasets. Because a random forest depends on its random seed, we re-ran the S0 and S3 forests with five seeds from the released episode tables (the ridge results reproduce to the second decimal). The pooled MAE stayed at 3.79--3.82 points for S0 and 2.53--2.59 for S3, and the S3 forest was better on CREMA-D, RAVDESS, MOSI and MOSEI in every run; on Food101 the two differ by less than 0.3 points and the sign depends on the seed, so the exact $p$ ranges from 0.094 to 0.19. The mean regret of the S3 decision rule stayed at 1.09--1.15 points in these runs. The improvement came from MOSI (5.28 to 2.25), MOSEI (3.57 to 1.42) and CREMA-D (4.22 to 2.69), while MM-IMDb became slightly worse (1.50 to 1.59; Table~\ref{tab:lodoA1}). The between-dataset correlation of predicted and observed mean gains rose from 0.24 to 0.59.
+\textit{Six datasets.} With all six main datasets every forest was better than the mean-gain baseline on average (4.52 points; Table~\ref{tab:lodo}). S3 lowered the MAE of the forest from 3.85 to 2.75 points. The improvement came from CMU-MOSI (5.28 to 2.27), CMU-MOSEI (3.54 to 1.43) and CREMA-D (4.22 to 2.72), while MM-IMDb and UPMC-Food101 became slightly worse (Table~\ref{tab:lodoA1}). With four of six datasets improved, the exact test gives $p=0.16$.
 
-Fig.~\ref{fig:lodo} shows the mechanism. With S0 the sentiment corpora are predicted to gain three to four points; with S3 the prediction is close to zero, as observed. Ridge regression was unstable: its S0 error was 15.5 points on MM-IMDb, whose multi-label diagnostics lie outside the range of the other datasets, and only ridge-S2 was competitive (3.74). Error-dependence and PID features thus transfer when the regressor cannot extrapolate, and they appear to help mainly by recognising the regime in which one branch holds the signal.
+\textit{Ten datasets.} Adding the four external datasets makes the test more informative, and the result is clearer. Accuracy-only features were no longer useful: RF-S0 had an MAE of 3.98 points against 3.89 for the mean gain. RF-S3 reached 2.88 points, 28\% below RF-S0, and was better than RF-S0 on \emph{all ten} held-out datasets, in each of the five forest seeds ($p=0.002$, 0.01 after Holm's correction). It was better than the mean gain on nine datasets ($p=0.025$ before correction for the six feature sets, 0.15 after it). Most of the improvement came with the information-decomposition features of S2, which were better than S0 on nine datasets ($p=0.004$); the step from S2 to S3 was small ($-0.17$ points, $p=0.09$), and confidence and calibration added nothing further. Three external datasets share encoders and a notebook with MM-IMDb. Counting only the six main datasets and CH-SIMS as test cases leaves seven improvements out of seven ($p=0.016$).
 
-\textit{Why transfer is hard.} Fig.~\ref{fig:regime} places the episodes of two repository pools in the space of their S5 diagnostics. The episodes form one region per dataset rather than one region per decision. In the image--text pool, CrisisMMD forms a cluster of its own, and in the sentiment pool 57 of the 64 episodes of the cluster with the largest accuracy gap (0.22) come from CMU-MOSEI; that cluster has a mean gain of 0.04 points and a unimodal oracle decision in 61\% of its episodes, whereas the cluster dominated by CH-SIMS (31 of 44 episodes) has a gap of 0.07, a mean gain of 1.9 points and an ensemble oracle decision in 70\%. A forecaster that is trained on some of these regions must extrapolate to a new one, which is what ridge regression did badly and what six datasets cannot cover well. The diagnostics separate the regimes; what is missing is enough datasets to learn the mapping between regimes.
+\textit{What the features contribute.} Fig.~\ref{fig:lodo} shows the mechanism for the six-dataset case. With S0 the sentiment corpora are predicted to gain three to four points, because their branches look strong. With S3 the prediction is close to zero, as observed. Synergy and joint errors reveal that the second branch rarely knows what the first one misses, which accuracies cannot show. At the level of datasets, the rank correlation between predicted and observed mean gain in the ten-dataset LODO rose from $-0.09$ with S0 to 0.68 with S3.
 
+\textit{Why transfer remains hard.} Ridge regression was unstable on MM-IMDb, whose multi-label diagnostics lie outside the range of the other datasets. Fig.~\ref{fig:regime} places the episodes of two pools in the space of the S5 diagnostics. They form regions by dataset more than by best decision. In the sentiment pool, 57 of the 64 episodes in the cluster with the largest accuracy gap (0.22) come from CMU-MOSEI; that cluster has a mean gain of 0.04 points and a unimodal optimum in 61\% of its episodes. The cluster dominated by CH-SIMS (31 of 44 episodes) has a gap of 0.07, a mean gain of 1.9 points and an ensemble optimum in 70\%. A new dataset tends to fall outside the regions seen in training, so the number of datasets limits the forecast more than the number of episodes does.
 
+\input{tables/tab_lodo.tex}
 
-\input{tables/tab5_lodo.tex}
-
-\begin{figure}
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig5_lodo_pred_vs_obs.pdf}
-\caption{Six-dataset LODO: predicted against observed gain per episode and method (small markers) and per held-out dataset (large markers), for ridge-S0 and for the forest with the lowest pooled MAE (S3). Values outside $[-12,16]$ points are drawn on the border. Shaded: ROPE.}
+\includegraphics[width=0.8\textwidth]{figures/fig5_lodo_pred_vs_obs.pdf}
+\caption{Six-dataset LODO: predicted against observed gain per episode and method (small markers) and per held-out dataset (large markers). The panel titles give the MAE pooled over episodes for one forest seed; Table~\ref{tab:lodo} averages over datasets and seeds. Values outside $[-12,16]$ points are drawn on the border. Shaded: ROPE.}
 \label{fig:lodo}
-\end{figure}
+\end{figure*}
 
 \begin{figure*}[pos=!tp]
 \centering
@@ -445,89 +505,128 @@ Fig.~\ref{fig:lodo} shows the mechanism. With S0 the sentiment corpora are predi
 \begin{minipage}[t]{0.54\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/fig7b_mosei_chsims_regime_map.png}\figlab{b} Sentiment pool (CMU-MOSEI and CH-SIMS)
 \end{minipage}
-\caption{Episodes of two transfer pools in diagnostic space (repository figures; principal components of the S5 diagnostics). (a) Left: dataset; right: the option with the best test score. (b) Choice of the number of clusters, the clusters, and the realised mean gain of each episode. Episodes group by dataset, so a new dataset tends to fall outside the region seen in training.}
+\caption{Episodes of two transfer pools in diagnostic space (principal components of the S5 diagnostics). (a) Marker shape: dataset; colour: $k$-means cluster (left) and option with the best test score (right). (b) Choice of the number of clusters, the clusters, and the realised mean gain of each episode.}
 \label{fig:regime}
 \end{figure*}
 
-\subsection{Decision rule and decision regret (RQ5)}
+\subsection{Confirmation on four new datasets}
+\label{sec:confirm}
+The transfer result held on data that had no part in finding it (Table~\ref{tab:confirm}). The frozen forest with S3 had a mean MAE of 3.23 points against 7.58 with S0 and was better on all four datasets, in each of the five forest seeds, so C1 is met. Together with the ten-dataset LODO, joint-prediction features were better than accuracies on each of the fourteen datasets on which a forest had to forecast without having seen them.
+
+The reason for the failure of S0 is instructive. It predicted gains of 9.3 and 10.7 points on IEMOCAP and MELD, where 1.4 and $-0.5$ were observed. Judged by accuracies alone, their closest neighbours among the ten datasets are CREMA-D and RAVDESS, which also have many classes and gained much. The mean accuracies on these two datasets are also lower than on any of the ten, so S0 has to extrapolate. S3 predicted 3.9 and 1.6 points. It also placed the four datasets in the right order of observed mean gain, which S0 did not.
+
+C2 is met by a small margin. RF-S3 was better than the mean gain on three datasets and 3.23 against 3.57 points on average, but on IEMOCAP the constant was closer (2.40 against 4.11). The forecast is therefore clearly better than one based on accuracies and modestly better than no forecast at all. Ridge regression again failed to transfer, with an MAE of 5.94 for S3.
+
+C3 and C4 are met as well. Always using weighted logits had the lowest mean regret of all fixed policies and forecast rules, 1.59 points against 2.01 for the RF-S3 rule and 2.67 for staying unimodal, and was at least as good as the RF-S3 rule on every dataset. The best ensemble led the better of the two fusion networks by 1.1 to 2.5 points. The policy is not free of risk: averaged over the four datasets it lost more than one point against the selected branch in 9\% of the episodes, and up to 7.5 points in one episode, against 22\% to 50\% for the other methods. Half of these episodes come from MUStARD, which has only 138 validation clips from which to set the weight.
+
+C5 is met too. When words were deleted, a form of degradation that the forecaster had never seen, the MAE of RF-S3 was 3.53 against 6.35 points for RF-S0, lower on all three datasets, and the mean gain gave 3.77. The transfer result therefore does not depend on Gaussian noise in the new data.
+
+\input{tables/tab_confirm.tex}
+
+\subsection{From forecasts to decisions (RQ5)}
 \label{sec:rq5}
-Within a dataset the predicted-gain rule beat every baseline by the required margin on five datasets (H5; Table~\ref{tab:verdicts}); on MOSI it was only 0.06 points better than the best baseline. Fig.~\ref{fig:decq} shows the pattern for four datasets: on CREMA-D the regret of the predicted-gain rules was about half a point, against 1.8 points for the constant combining policies and almost 10 points for always staying unimodal.
+\textit{Within datasets.} The best of the twelve forecast rules beat every baseline of the notebooks by the required margin on five datasets (H5; Table~\ref{tab:verdicts}). H5 picks the best configuration after the fact and does not compare with weighted logits, so Table~\ref{tab:withinregret} reports four configurations that are fixed across datasets together with all fixed policies. The advantage remains. The ridge-S3 rule had a mean regret of 0.67 points on held-out conditions and 0.97 on held-out seeds, against 1.29 for always using weighted logits. It was better than that policy on five of six datasets under LOCO; on CMU-MOSEI the two differed by 0.04 points.
 
-On unseen datasets (Table~\ref{tab:decisions}), staying unimodal was the worst policy, with a mean regret of 5.67 points. Always using logit averaging cost 1.68 points and the constant chosen on the training datasets 1.58. The forest rules with S2--S5 reached 1.02 to 1.18 points, below every baseline, and the ridge rules 1.42 to 1.92. The advantage is not uniform. The S3 forest rule beat the constant clearly on RAVDESS (2.79 against 6.12) and narrowly on MOSI, and it was equal or slightly worse on the other four datasets. On RAVDESS the constant chosen from the other five datasets was stacking, the weakest of the five shared methods there (mean F1 0.680 against 0.718 for weighted logits). The pre-registered H7 of the sentiment notebooks was not supported on either pool, and the standard-split test cases of the sentiment notebooks show the same instability of ridge rules (Table~\ref{tab:testcases}). Always combining with a simple ensemble is therefore a strong default. The diagnostic rule mainly protects against an unlucky fixed choice, and against combining when the weaker branch has nothing to add.
+\textit{Unseen datasets.} Staying unimodal was the worst policy, with a mean regret of 5.67 points on six datasets (Table~\ref{tab:decisions}). The forest rule with S3 reached 1.11 points and was below the best constant of the training datasets (1.58). This difference, however, comes from RAVDESS alone, where the training datasets select stacking, the weakest shared method there. Without RAVDESS the values are 0.75 and 0.68. The simple policy of always using weighted logits had the lowest mean regret of all rules, 0.96 points on six and 0.86 on ten datasets, against 1.11 and 1.18 for RF-S3 (sign-flip $p=0.09$ and 0.10) and 1.02 on ten datasets for the best forecast rule, RF-S2. The policy is also what the data would have chosen without hindsight: on ten datasets the training data of every fold selected weighted logits as the best constant, and on six datasets they did so in five of six folds. In the sentiment pools, H7a was not met either. The standard-split test cases show the same: on CMU-MOSI several forecast rules matched the unimodal optimum, but the ridge-S0 rule chose logit averaging and lost 3.5 points (Table~\ref{tab:testcases}).
 
-\input{tables/tab6_decisions.tex}
+The result of RQ5 is therefore split. On a dataset with known episodes the forecast leads, on average, to better choices than any single fixed policy. On a new dataset it predicts how large the gain will be, but the best available decision is a fixed one, as the confirmation test shows again (Table~\ref{tab:confirm}). A forecast error of nearly three points is larger than the differences among the good options.
 
-\subsection{Ablation and sensitivity}
+\input{tables/tab_within_regret.tex}
+\input{tables/tab_decisions.tex}
+
+\subsection{Sensitivity and robustness}
 \label{sec:sens}
-\textit{Feature sets.} Fig.~\ref{fig:ablation} compares the feature sets under the three validation schemes. Within datasets every set reduced the MAE relative to the mean-gain baseline, by 7\% (MOSI) to 76\% (MM-IMDb), and the step from the baseline to S0 was much larger than any change among S0--S5. Across datasets, ridge became worse beyond S2 while the forest gained from S2 and S3. The features that help inside a dataset are not those that transfer, and the regressor matters as much as the features. Within datasets the forest relied mostly on the accuracy and F1 gaps, on the unique information of the stronger branch and, for MOSEI, on the oracle headroom (Fig.~\ref{fig:importance}).
+\textit{Feature sets and validation scheme.} Fig.~\ref{fig:ablation} compares the feature sets under LOCO and LODO. Within datasets every set reduced the MAE relative to the mean-gain baseline, by 7\% to 76\%, and the step from the baseline to S0 was much larger than the differences among S0--S5. Across datasets the order is reversed: S0 brings little and S2 and S3 bring most. Features that help inside a dataset are not the ones that transfer.
 
-\textit{Evaluation protocol.} Table~\ref{tab:sensitivity} repeats the clean comparison under other protocols. Group $k$-fold cross-validation gave gains of 7.4 and 9.6 points on CREMA-D and RAVDESS and $-0.1$ to $+0.7$ points on the sentiment corpora; the standard MOSI and MOSEI splits gave $-0.2$ and $+0.4$. The two-group pattern holds under every protocol. The standard MOSI split also shows why the weight matters: there logit averaging and concat-MLP were harmful under the ROPE ($-3.5$ and $-2.3$ points), while weighted logits stayed practically equivalent to the speech branch ($-0.2$).
+\textit{Evaluation protocol.} The two groups of datasets appear under every protocol (Table~\ref{tab:sensitivity}). Group $k$-fold cross-validation gave best gains of 7.4 and 9.6 points on CREMA-D and RAVDESS and $-0.1$ and 0.7 points on the sentiment corpora. On the standard split of CMU-MOSI logit averaging and concat-MLP were harmful ($-3.5$ and $-2.3$ points), while weighted logits stayed equivalent to the speech branch ($-0.2$).
 
-\textit{Fine-tuning.} Fine-tuned encoders raised all MM-IMDb scores by 1.1 to 2.4 points and left the gain almost unchanged (5.2 against 5.6; H8 inconclusive). On MOSI and MOSEI the fine-tuned speech branch was matched, not beaten, by the best combination. The fine-tuning check of Food101 was not completed and is recorded as not run.
+\textit{Fine-tuning.} Fine-tuned encoders raised all MM-IMDb scores by 1.1 to 2.4 points and left the gain almost unchanged (5.2 against 5.6 points). On CMU-MOSI and CMU-MOSEI the fine-tuned speech branch was matched and not beaten by the best combination. The check for UPMC-Food101 was not run.
 
-\textit{Encoders.} The choice of encoder and pooling moved unimodal test scores by about 0.1 for CREMA-D audio and by more than 0.2 for RAVDESS video (Fig.~\ref{fig:encabl}, Table~\ref{tab:encoders}). For the image--text datasets the probe scores of the text encoders were close, while the image encoders differed widely (Fig.~\ref{fig:encprobe}). Encoder choice therefore changes the unimodal gap, which is the input of the forecast, and conclusions about a dataset are conditional on its encoders.
+\textit{Encoders.} The choice of encoder and pooling moved the unimodal test score by up to 0.09 (CREMA-D) and 0.12 (RAVDESS) for audio and by up to 0.27 for video on both emotion datasets (Fig.~\ref{fig:encabl}). With an earlier and weaker encoder pair the best gain fell from 5.6 to 2.6 points on MM-IMDb, where the weak image branch widened the gap, and changed little on UPMC-Food101 (9.2 instead of 9.9 points of accuracy; Table~\ref{tab:upgrade}). Conclusions about a dataset are therefore conditional on its encoders, which is one more reason to read the diagnostics and not the name of the dataset.
 
-\textit{Stability of the diagnostics.} Under subsampling of the validation set, the error $\phi$ was the least stable diagnostic on both datasets examined, joined by PID synergy on MM-IMDb and by the cross-AUROC on MOSEI; the accuracy gap and the oracle headroom were among the most stable on MOSEI (Fig.~\ref{fig:stability}). Some of the unstable features are among those that helped across datasets, which is a further reason for caution.
+\textit{Stability of the diagnostics.} When the validation set is resampled, the $\phi$ coefficient of the errors is among the two least stable diagnostics on all four datasets examined, joined by the synergy on CMU-MOSI and MM-IMDb and by a cross-AUROC on CMU-MOSEI and UPMC-Food101 (Fig.~\ref{fig:stability}). The synergy helps across datasets and is noisy on a small validation set, so it should not be read alone on a dataset of the size of CMU-MOSI.
 
-\textit{External transfer.} Models trained on MM-IMDb and applied without retraining to TMDB posters lost up to 5.0 points on the shared genres, and the combined models remained ahead of both unimodal models. Models trained on UPMC-Food101 and applied to ETH Food-101 photos, which have no text, kept an accuracy of 0.90 for the fusion networks against 0.86 for the image branch (Fig.~\ref{fig:transfer}).
+\textit{External transfer of trained heads.} Heads trained on MM-IMDb and applied to TMDB posters without retraining lost up to 5.0 points on the shared genres, and the combined models stayed ahead of both branches. Heads trained on UPMC-Food101 and applied to ETH Food-101 photos \cite{bossard2014food101}, which have no text, kept an accuracy of about 0.90 for the fusion networks against 0.86 for the image branch (Fig.~\ref{fig:transfer}).
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig6_featureset_ablation.pdf}
-\caption{MAE of gain forecasts for the mean-gain baseline and the feature sets S0--S5 under within-dataset LOCO and LOSO validation and under the six-dataset LODO, for ridge regression and the random forest.}
+\includegraphics[width=0.95\textwidth]{figures/fig6_featureset_ablation.pdf}
+\caption{Forecast MAE relative to the mean-gain baseline for each feature set, under within-dataset LOCO and under the six-dataset LODO (pooled over episodes, one forest seed). Values below one are better than the baseline.}
 \label{fig:ablation}
-\end{figure}
+\end{figure*}
 
-\subsection{Practitioner rule and overall answer}
-\label{sec:findings}
-The results of this section can be condensed into a rule that needs only the two unimodal heads. The ranges in the box are the values observed in this study; they describe the two regimes and are not validated thresholds.
+\subsection{Comparison with published results}
+\label{sec:published}
+Table~\ref{tab:published} places the absolute scores next to the literature. The only close match in protocol is the study of Hurt \cite{hurt2026} on CREMA-D, which also uses frozen encoders and actor-independent five-fold cross-validation. With an audio encoder that had not been exposed to CREMA-D it reached 78.7\%, against 85.2\% here; the higher value of 91.9\% was obtained with an encoder whose training data include CREMA-D. On RAVDESS and CMU-MOSEI our scores are close to, and partly below, the best published ones. On the image--text datasets they exceed the listed systems, and H7b was met on both. The encoders explain part of this. With RoBERTa-base and ViT-B/16, encoders closer to those of the earlier systems, the scores fall to 0.593 and 92.0\%, and CLIP without any training already reached 90.6\% on UPMC-Food101. We read the table as evidence that the frozen protocol is a competitive test bed. It is not evidence for a better fusion architecture, which this paper does not propose.
 
-\protobox{Practitioner rule derived from the results}{%
-\textbf{Step 1.} Train the two unimodal heads on frozen features and keep their validation predictions (seconds per head; Table~\ref{tab:cost}).\\
-\textbf{Step 2.} Read the validation accuracy gap and the PID synergy (Eq.~\eqref{eq:pid}). Where combining did not help (MOSI, MOSEI), the gap was 0.18--0.33 and the synergy 0.005--0.022. Where it helped, by 2.2 to 9.6 points, the gap was 0.001--0.141 and the synergy 0.054--0.220 (Tables~\ref{tab:diagnostics} and~\ref{tab:external}).\\
-\textbf{Step 3.} If the gap is large and the synergy is near zero, stay with the validation-best branch. Otherwise deploy validation-weighted logits, and train a fusion network only when the remaining point or so of possible gain justifies its cost.}
-
-Relative to the gaps of Section~\ref{sec:intro}, the study gives a partial but usable answer. The gain can be forecast before a fusion model is trained within a dataset, and less reliably across datasets (gaps 1 and 4). Pairwise complementarity measures alone do not predict it, whereas the gap, the synergy and the rescue rate order the datasets in the expected direction, though not significantly with six datasets (gap 2). A single cost-aware rule covers the three options and its regret can be measured (gap 3), and for emotion and sentiment data the question of whether to fuse turned out to matter more than the choice of fusion architecture (gap 5).
+\input{tables/tab_published.tex}
 
 %==========================================================================
-\section{Scope, boundary conditions and threats to validity}
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Answers to the research questions}
+\label{sec:findings}
+The central finding is that the benefit of a second modality is visible in the unimodal predictions before anything is fused, provided that the predictions are read jointly.
+
+\textbf{RQ1.} The accuracy gap is informative inside a dataset and marks the regime in which one branch dominates, but accuracies alone do not transfer to a new dataset. \textbf{RQ2.} Statistics of the joint predictions do transfer. The forest with information-decomposition and error-dependence features was better than the accuracy-only forest on ten of ten held-out datasets and, once frozen, on four of four new ones. Single diversity measures remain weak predictors; it is their combination with synergy and accuracy that carries the signal. \textbf{RQ3.} Confidence adds no consistent improvement. \textbf{RQ4.} The diagnostics do not identify the winning family on a new dataset, and the families are close. \textbf{RQ5.} The rule built on the forecast is the best choice within a dataset, whereas on a new dataset a validation-weighted ensemble is the hardest policy to beat.
+
+These answers fit together. Accuracies describe each branch alone, and two datasets with the same accuracies can differ in whether the weaker branch knows anything that the stronger one does not. Joint statistics capture this, which explains why they transfer. Decisions, on the other hand, depend on small differences among good options. The weighted ensemble contains the unimodal option as a special case and has one parameter, so it can follow the better branch where there is nothing to gain and combine where there is.
+
+A forecast that does not change the default is still useful, because the two answer different questions. The default says how to combine two modalities that are already available. The forecast says whether a second modality is worth recording, storing and encoding in the first place, and roughly how much combining can be expected to add.
+
+\subsection{Relation to earlier work}
+The performance results agree with recent re-evaluations. Rheude et al.\ \cite{rheude2026} found that complex multimodal methods do not reliably beat a simple baseline, and Burenko and Vetrov \cite{burenko2026} and Du et al.\ \cite{du2023unimodal} reported that ensembles of unimodal models match or beat late fusion. We observe the same for frozen encoders and add the downside: over all noise conditions a fixed fusion network is several times more likely than weighted logits to end more than one point below the single branch. The sentiment results are a case of the dominant-modality problem of Wang et al.\ \cite{wang2020hard} and Kenneth et al.\ \cite{kenneth2026}, and the validation-tuned weight protects against the loss that symmetric fusion suffers there. The converted fraction on the emotion datasets is close to that of Hurt \cite{hurt2026}.
+
+The forecasting results extend two lines of work. For classifier diversity, they confirm the doubts of Kuncheva and Whitaker \cite{kuncheva2003diversity} for single measures but show that joint error statistics are useful once they are combined and tested at the level of datasets. For information decomposition, they move from describing interactions \cite{liang2023pid} and from biological data \cite{richter2026beyond} to an out-of-dataset forecast of the gain with a histogram estimate on predicted labels.
+
+One exception deserves attention. The GMU led by about one point on UPMC-Food101, the dataset with balanced branches, the highest rescue rate and 101 fine-grained classes. A gate that depends on the sample may help where the reliable branch changes from sample to sample, which one global weight cannot express. Our design does not isolate this cause.
+
+\subsection{Practical rule}
+The results can be condensed into a rule that needs only the two unimodal heads. The ranges are those observed in this study. They describe the datasets studied here and are not validated thresholds.
+
+\protobox{Practical rule derived from the results}{%
+\textbf{Step 1.} Train the two unimodal heads on frozen features and keep their validation predictions (seconds per head; Table~\ref{tab:cost}).\\
+\textbf{Step 2.} Deploy validation-weighted logits by default. This policy had the lowest mean regret in the six- and ten-dataset LODO and on the four new datasets (Tables~\ref{tab:decisions} and~\ref{tab:confirm}). With only a few hundred validation samples, check the tuned weight on a second split.\\
+\textbf{Step 3.} Read the synergy of Eq.~\eqref{eq:pid} first, then the accuracy gap. In the clean condition, all four datasets with a synergy of at most 0.024 gained less than one point (CMU-MOSI, CMU-MOSEI, MUStARD, SEMAINE). Of the 14 settings with a synergy of at least 0.054, 13 gained between 2.2 and 9.6 points; the exception is MELD with 0.6 (Tables~\ref{tab:diagnostics}, \ref{tab:external} and~\ref{tab:confirm}). A large gap is a warning, but a small gap is no promise: SEMAINE has a gap of 0.04 and gained nothing.\\
+\textbf{Step 4.} Train a fusion network only if about one further point justifies the cost, preferably on balanced branches with a high rescue rate. If many episodes of the same dataset are available, a fitted gain predictor improves the choice (Table~\ref{tab:withinregret}).}
+
+\subsection{Limitations}
 \label{sec:limits}
-The study was designed to be cheap and fully reproducible, and its conclusions hold within the conditions below.
+\textit{Number of datasets.} The dataset is the unit of transfer, and fourteen remain few. The pre-specified transfer criterion H6 failed on small pools of two to four datasets, and the ten-dataset analysis that followed is exploratory. The confirmation test removes the hindsight but not the small number: with four datasets no exact test can fall below 0.125. Its datasets all come from conversational affect, and three of the four pair words with voice, so image--text transfer rests on the LODO alone. The folds of the LODO share training datasets, and several image--text datasets share encoders, so the ten comparisons are not fully independent.
 
-\textbf{Statistical power across datasets.} The unit of cross-dataset inference is the dataset, and six units give little power: the smallest attainable two-sided sign-flip $p$ is 0.031, so no cross-dataset claim reaches significance after correction. The six-dataset LODO was added after the pre-registered pairwise runs had been seen and is exploratory. We report it at the dataset level instead of counting dependent episodes, whose Wilcoxon $p$-values are too small; the within-dataset verdicts of the repository are also not corrected for multiplicity.
+\textit{Controlled degradation.} Quality is varied mainly by Gaussian noise on frozen features, and the noise grid creates part of the relation between gap and gain within a dataset. The word-loss test covers one realistic failure of one modality. Occlusion, missing frames and background noise were not tested. LOCO estimates are optimistic for the reasons given in Table~\ref{tab:leakage}.
 
-\textbf{Controlled degradation.} Unimodal quality is varied by Gaussian noise on frozen features. This may not behave like real failures such as occlusion, recognition errors or missing frames, and it builds part of the within-dataset relation between gap and gain into the design. LOCO folds share seeds and splits, and image--text LOSO folds share a test set, so those estimates are optimistic.
+\textit{Models and branches.} Encoders were frozen except in the fine-tuning checks on three datasets. The fusion networks are small and, apart from sequence cross-attention, work on pooled features, so larger networks with token-level interaction may gain more. The tri-modal corpora were analysed as two branches, and more than two branches were not tested.
 
-\textbf{Model scope.} Encoders were frozen except in the fine-tuning checks on three datasets. The tri-modal corpora were analysed as two branches, so the results do not cover a separate text branch or more than two branches \cite{rheude2026}. The fusion networks are small and work on pooled features, apart from sequence cross-attention on the emotion datasets.
-
-\textbf{Data and labels.} SiEBERT, XLM-T and the FER-tuned ViT carry affect supervision from other corpora, and overlap with the target data cannot be excluded \cite{hurt2026}. The MM-IMDb diagnostics lie on another scale than those of the single-label datasets. The emotion datasets are acted recordings \cite{cao2014cremad,livingstone2018ravdess}. The MOSI and MOSEI designs were amended after first results.
-
-\textbf{Replication depth.} UPMC-Food101 has two seeds and no cross-validation or completed fine-tuning check, the external pools have two to five seeds, and the CREMA-D--RAVDESS transfer run was not executed. In the Food101 test split, 1{,}360 of 22{,}716 photos have a near-duplicate (cosine similarity of at least 0.95) in the training or development data; the repository reports that the accuracy of its final system changes by less than 0.1 point when they are excluded. Published results were not re-run under matched protocols, so the comparisons with the literature in Section~\ref{sec:overall} are indicative only.
+\textit{Data and replication.} Some affect encoders were trained on labels of other corpora, web-scale pretraining may overlap with web-collected test items, and the emotion datasets contain acted recordings. UPMC-Food101 has two seeds, no cross-validation and no fine-tuning check, and the external datasets have three to five seeds in the pools used for LODO. In the UPMC-Food101 test split, 1{,}360 of 22{,}716 photos have a near-duplicate among the training or development photos; excluding them changed the accuracy of the final system by less than 0.1 point. Published systems were not re-run, so Table~\ref{tab:published} is indicative.
 
 %==========================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-We asked whether prediction-level statistics of two unimodal classifiers forecast the gain of combining them over the better of the two. On six public datasets in three modality settings, with four more datasets in the transfer pools, combining helped everywhere except on the two sentiment corpora, where the speech branch already carried the signal, and the best decision-level ensemble was never more than 1.1 points behind the best fusion network. Within a dataset, the statistics forecast the gain and supported decisions with lower regret than fixed policies. Across datasets, error-dependence statistics with a random forest lowered the forecast error by about 30\% and the regret from 1.58 to about 1.1 points, robustly across forest seeds, but six datasets were not enough for significance, and the pre-registered transfer tests failed, in part because each dataset occupies its own region of the diagnostic space.
+Whether two modalities should be fused is usually answered by training the fusion network. This paper shows that a useful part of the answer is available earlier, in the validation predictions of two unimodal classifiers.
 
-The practical message is a low-cost protocol for information fusion systems. Train the unimodal heads first, read their accuracy gap and synergy on validation data, and deploy a validation-weighted ensemble unless one branch already holds the signal; reserve fusion networks for the cases where the last point of performance is worth a new training run. A definite answer to the cross-dataset question needs more datasets, real rather than synthetic degradation and more than two branches. The released code, frozen designs and per-episode outputs allow the question to be asked again under those conditions.
+What matters is how these predictions relate. Unimodal accuracies forecast the gain on five of six datasets as long as the dataset is known, but they mislead on a new one. An information decomposition of the two predicted labels, together with the dependence of their errors, lowered the forecast error from 3.98 to 2.88 points on ten held-out datasets and was better on every one of them. With the forecaster and the criteria frozen, the same comparison on four new datasets gave 3.23 against 7.58 points, again with an improvement on every dataset.
+
+For the choice of method the message is simple. In 18 dataset settings the best decision-level ensemble was never more than 1.1 points behind the best fusion network, and always using a validation-weighted ensemble had the lowest mean regret on unseen datasets, below every rule built on the forecasts. We recommend it as the default, the synergy and the accuracy gap as a check of what the second modality is worth, and a fusion network only where about one further point justifies its cost.
+
+Open questions are degradation as it occurs in the field, more than two branches, and a larger set of datasets, on which the forecast could become precise enough to improve the decision itself. The episode tables, hashed protocols and analysis scripts are supplied so that such tests can start from the present data.
 
 %==========================================================================
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
-During the preparation of this work the authors used Claude (Anthropic) to draft and edit manuscript text and analysis scripts. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+During the preparation of this work the authors used Claude (Anthropic) to draft and edit manuscript text, to write analysis scripts and to run the confirmation test of Section~\ref{sec:confirm}. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
 
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
 \section*{Data and code availability}
-All datasets are public and are cited in Table~\ref{tab:datasets}. The experiment notebooks, frozen design files, per-episode tables and run outputs are in the repository \url{https://github.com/SaiyemRaiyan/FUSExENSEMBLExUNIMODAL}. Every table and figure of this paper is built from these per-episode tables and result files; the figures marked as repository figures are reproduced unchanged. Scripts that recompute the tables from the repository, including the six-dataset LODO and its seed-robustness check, are provided as supplementary material.
+All datasets are public and are cited in Table~\ref{tab:datasets} and Section~\ref{sec:data}. The experiment notebooks, hashed design files, per-episode tables and run outputs are available at \url{https://github.com/SaiyemRaiyan/FUSExENSEMBLExUNIMODAL}. The scripts that compute the six- and ten-dataset LODO and build the data tables of this paper from these files are supplied with the manuscript source, together with the hashed protocol, scripts and episode tables of the confirmation test. Its audio and video features are those released with MUStARD and with the conversation benchmark \cite{majumder2019dialoguernn}.
 
-\FloatBarrier
 \printcredits
 
-%% Numbered citations (matches \usepackage[numbers,sort&compress]{natbib}); switch to cas-model2-names if using [authoryear]
 \bibliographystyle{elsarticle-num}
 \bibliography{refs}
 
@@ -537,166 +636,253 @@ All datasets are public and are cited in Table~\ref{tab:datasets}. The experimen
   \renewcommand{\thefigure}{\Alph{section}\arabic{figure}}\renewcommand{\thetable}{\Alph{section}\arabic{table}}%
   \renewcommand{\theHfigure}{app\Alph{section}.\arabic{figure}}\renewcommand{\theHtable}{app\Alph{section}.\arabic{table}}}
 
-\section{Detailed leave-one-dataset-out results}
+\section{Leave-one-dataset-out results in detail}
 \label{app:lodo}
 \appreset
-Table~\ref{tab:lodoA1} gives the six-dataset LODO per held-out dataset. The forest with S2 or S3 lowers the error on CREMA-D, MOSI and MOSEI and leaves RAVDESS and Food101 almost unchanged; RF-S2 is worse than RF-S0 on MM-IMDb, and S3 removes most of that loss. The ridge errors on MM-IMDb (5 to 19 points) show the scale problem of the multi-label diagnostics. Table~\ref{tab:lodoA2} reproduces the repository's own LODO runs. In these small pools the forest forecasts are close to, or only somewhat better than, the mean-gain baseline, and the ridge forecasts fail when a held-out dataset lies outside the training range (CREMA-D with binary valence in the MOSI run, CrisisMMD in the image--text runs).
+Table~\ref{tab:lodoA1} gives the forecast error for every held-out dataset of the six- and ten-dataset LODO. Fashion is the hardest case: its mean gain over methods is negative ($-1.6$ points), whereas every forest predicts a positive one. On CrisisMMD the mean-gain baseline is better than all regressors, because its true gain (2.0 points) is close to the average of the other datasets. Table~\ref{tab:lodoA2} reports the transfer pools of the pre-specified design, and Fig.~\ref{fig:lodopools} the corresponding forecasts. In these small pools the forest is close to the mean-gain baseline, and ridge regression fails when a held-out dataset lies outside the training range (CREMA-D with binary valence in the CMU-MOSI run, CrisisMMD in the image--text runs).
 
-\input{tables/tabA1_lodo_pooled.tex}
+\input{tables/tabA1_lodo_heldout.tex}
 \input{tables/tabA2_lodo_repository.tex}
 
-\section{Supplementary comparisons}
+\begin{figure*}[pos=!tp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB7a_mosi_lodo.png}\figlab{a} CMU-MOSI and CREMA-D (valence)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB7b_mosei_lodo.png}\figlab{b} CMU-MOSEI and CH-SIMS
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB7c_mmimdb_lodo.png}\figlab{c} Image--text pool of the MM-IMDb run
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB7d_food101_lodo.png}\figlab{d} Image--text pool of the UPMC-Food101 run
+\end{minipage}
+\caption{Transfer pools of the pre-specified design. (a, b) Predicted against observed gain for each held-out dataset and regret of the decision rules. (c, d) MAE per feature set, MAE of ridge regression per held-out dataset, and predicted against observed mean gain for ridge-S2.}
+\label{fig:lodopools}
+\end{figure*}
+
+\section{Supplementary performance results}
 \label{app:comp}
 \appreset
-Table~\ref{tab:secondary} reports the secondary metric of every method, Table~\ref{tab:sensitivity} the protocol and fine-tuning checks discussed in Section~\ref{sec:sens}, and Table~\ref{tab:cost} the size and training time of the heads. Fig.~\ref{fig:boxplots} shows the distribution of the gain over all 80 episodes of the emotion datasets: the medians are positive for every method, and the lower whiskers of several methods reach below zero in the heavily degraded conditions. Fig.~\ref{fig:confusion} gives the clean confusion matrices. On CREMA-D the audio branch is weakest on fear and disgust and the video branch on sadness and fear, and the combination improves every class, least so fear, which is still confused with sadness. Fig.~\ref{fig:decq} shows the within-dataset decision quality for four datasets.
+Table~\ref{tab:secondary} reports the secondary metric of every method, Table~\ref{tab:sensitivity} the results under other protocols and with fine-tuned encoders, and Table~\ref{tab:rope} the gain and ROPE verdict of every method in the four degradation regimes. Table~\ref{tab:cost} gives the size and training time of the heads. Fig.~\ref{fig:boxplots} shows the distribution of the gain over all episodes. On CREMA-D, MM-IMDb and UPMC-Food101 the medians are positive for every method; on the sentiment corpora they lie around zero with long lower tails for logit averaging and concat-MLP on CMU-MOSI. Fig.~\ref{fig:confusion} gives the confusion matrices of the emotion datasets, Fig.~\ref{fig:classes} the scores per genre and the structure of the frozen embeddings, and Fig.~\ref{fig:decq} the within-dataset decision quality with the agreement between chosen and best family.
 
 \input{tables/tabA_secondary.tex}
-\input{tables/tab7_sensitivity.tex}
+\input{tables/tab_protocols.tex}
+\input{tables/tabA_rope.tex}
 \input{tables/tabA_cost.tex}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/figB1a_cremad_delta_boxplot.png}\figlab{a} CREMA-D\\[1pt]
-\includegraphics[width=\columnwidth]{figures/figB1b_ravdess_delta_boxplot.png}\figlab{b} RAVDESS
-\caption{Fusion gain over the best unimodal model across all 80 episodes of the emotion datasets (repository figures; Macro-F1 units).}
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB1a_cremad_delta_boxplot.png}\figlab{a} CREMA-D
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB1b_ravdess_delta_boxplot.png}\figlab{b} RAVDESS
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB1_mosi_delta_boxplot.png}\figlab{c} CMU-MOSI
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB1_mosei_delta_boxplot.png}\figlab{d} CMU-MOSEI
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB1_mmimdb_delta_boxplot.png}\figlab{e} MM-IMDb
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB1_food101_delta_boxplot.png}\figlab{f} UPMC-Food101
+\end{minipage}
+\caption{Fusion gain over the best unimodal model across all episodes and noise conditions (Macro-F1 units).}
 \label{fig:boxplots}
-\end{figure}
+\end{figure*}
 
-
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/figB2a_cremad_confusion.png}\figlab{a} CREMA-D: audio, video, weighted logits\\[3pt]
-\includegraphics[width=\columnwidth]{figures/figB2b_ravdess_confusion.png}\figlab{b} RAVDESS: audio, video, logit averaging
-\caption{Row-normalised confusion matrices in the clean condition for the two unimodal branches and the best combination (repository figures).}
+\begin{minipage}[t]{0.86\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB2a_cremad_confusion.png}\figlab{a} CREMA-D: audio, video, weighted logits
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.86\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB2b_ravdess_confusion.png}\figlab{b} RAVDESS: audio, video, logit averaging
+\end{minipage}
+\caption{Row-normalised confusion matrices in the clean condition, pooled over seeds, for the two unimodal branches and the best combination.}
 \label{fig:confusion}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/figA5a_cremad_decision_quality.png}\figlab{a} CREMA-D\\[1pt]
-\includegraphics[width=\columnwidth]{figures/figA5c_ravdess_decision_quality.png}\figlab{b} RAVDESS\\[1pt]
-\includegraphics[width=\columnwidth]{figures/figA5b_mosi_decision_quality.png}\figlab{c} CMU-MOSI\\[1pt]
-\includegraphics[width=\columnwidth]{figures/figA5d_food101_decision_quality.png}\figlab{d} UPMC-Food101
-\caption{Within-dataset decision quality under LOCO validation (repository figures): mean regret of each rule and agreement with the cost-adjusted best family. Regret is in Macro-F1 units.}
-\label{fig:decq}
-\end{figure}
+\begin{minipage}[t]{0.8\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figC_genre_mmimdb.png}\figlab{a} MM-IMDb: test F1 per genre for text, image and GMU, genres sorted by frequency
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figC_tsne_mmimdb.png}\figlab{b} MM-IMDb: text, image and both
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figC_tsne_food101.png}\figlab{c} UPMC-Food101: text, image and both
+\end{minipage}
+\caption{Class-level view of the image--text datasets. (a) F1 per genre in the clean condition (mean over seeds). (b, c) t-SNE maps of the frozen test embeddings for films with exactly one of six genres and for twelve food classes.}
+\label{fig:classes}
+\end{figure*}
 
-\section{Minor diagnostics}
+\begin{figure*}[pos=!tp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA5a_cremad_decision_quality.png}\figlab{a} CREMA-D
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA5c_ravdess_decision_quality.png}\figlab{b} RAVDESS
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA5b_mosi_decision_quality.png}\figlab{c} CMU-MOSI
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA5d_food101_decision_quality.png}\figlab{d} UPMC-Food101
+\end{minipage}
+\caption{Within-dataset decision quality under LOCO validation: mean regret of each rule (left, Macro-F1 units) and agreement with the cost-adjusted best family (right), for the rules defined in the notebooks.}
+\label{fig:decq}
+\end{figure*}
+
+\section{Further diagnostics}
 \label{app:diag}
 \appreset
-Fig.~\ref{fig:oracle} shows the oracle ceiling, the accuracy of each method and the converted fraction for the sentiment datasets (Section~\ref{sec:rq3}). On MOSEI the oracle accuracy was 0.934 against 0.856 for the speech branch; weighted logits and attention fusion converted 3\% to 4\% of this headroom and logit averaging a negative share. Fig.~\ref{fig:reliability} gives the reliability diagrams, Fig.~\ref{fig:stability} the stability of the diagnostics under subsampling of the validation set, Fig.~\ref{fig:redundancy} their rank correlations with a hierarchical clustering, and Fig.~\ref{fig:importance} the feature importance of the S5 forest fitted within a dataset.
+Fig.~\ref{fig:corr} resolves the association between diagnostics and gain by method. Fig.~\ref{fig:oracle} shows the oracle ceiling, the accuracy of each method and the converted fraction for the sentiment corpora; on CMU-MOSEI the oracle accuracy was 0.934 against 0.856 for the speech branch, and no method converted more than 4\% of the difference. Fig.~\ref{fig:reliability} gives reliability diagrams, Fig.~\ref{fig:stability} the stability of the diagnostics, Fig.~\ref{fig:redundancy} their rank correlations, and Fig.~\ref{fig:importance} the feature importance of the S5 forest. The diagnostics are strongly redundant: on the sentiment corpora the accuracy gap, the unique information of the speech branch and its self-AUROC form one cluster, and the headroom, the double fault and the loss ratio form a second one that is negatively correlated with the first.
+
+\begin{figure*}[pos=!tp]
+\centering
+\begin{minipage}[t]{0.43\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figC_corr_mosi.png}\figlab{a} CMU-MOSI
+\end{minipage}\hspace{0.03\textwidth}
+\begin{minipage}[t]{0.43\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figC_corr_mosei.png}\figlab{b} CMU-MOSEI
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.43\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figC_corr_mmimdb.png}\figlab{c} MM-IMDb
+\end{minipage}\hspace{0.03\textwidth}
+\begin{minipage}[t]{0.43\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figC_corr_food101.png}\figlab{d} UPMC-Food101
+\end{minipage}
+\caption{Spearman correlation between each validation diagnostic and the realised gain of each method over all episodes. Suffixes \texttt{a} and \texttt{v} denote branches $a$ and $b$.}
+\label{fig:corr}
+\end{figure*}
 
 \begin{figure}[pos=!tp]
 \centering
 \includegraphics[width=\columnwidth]{figures/figB6a_mosi_oracle.png}\figlab{a} CMU-MOSI\\[3pt]
 \includegraphics[width=\columnwidth]{figures/figB6b_mosei_oracle.png}\figlab{b} CMU-MOSEI
-\caption{Oracle complementarity in the clean condition (repository figures). Left: oracle accuracy, accuracy of the best unimodal branch and accuracy of each method. Right: share of the headroom that each method realised (mean and SD over seeds).}
+\caption{Oracle complementarity in the clean condition. Left: oracle accuracy, accuracy of the best branch and accuracy of each method. Right: share of the headroom that each method realised (mean and SD over seeds).}
 \label{fig:oracle}
 \end{figure}
 
 \begin{figure}[pos=!tp]
 \centering
-\begin{minipage}[t]{0.24\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figB3a_mosi_reliability.png}\figlab{a} CMU-MOSI
+\begin{minipage}[t]{0.49\columnwidth}\centering
+\includegraphics[width=0.9\linewidth]{figures/figB3a_mosi_reliability.png}\figlab{a} CMU-MOSI
 \end{minipage}\hfill
-\begin{minipage}[t]{0.24\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figB3b_mosei_reliability.png}\figlab{b} CMU-MOSEI
+\begin{minipage}[t]{0.49\columnwidth}\centering
+\includegraphics[width=0.9\linewidth]{figures/figB3b_mosei_reliability.png}\figlab{b} CMU-MOSEI
+\end{minipage}\\[3pt]
+\begin{minipage}[t]{0.49\columnwidth}\centering
+\includegraphics[width=0.9\linewidth]{figures/figB3c_mmimdb_reliability.png}\figlab{c} MM-IMDb
 \end{minipage}\hfill
-\begin{minipage}[t]{0.24\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figB3c_mmimdb_reliability.png}\figlab{c} MM-IMDb
-\end{minipage}\hfill
-\begin{minipage}[t]{0.24\columnwidth}\centering
-\includegraphics[width=\columnwidth]{figures/figB3d_food101_reliability.png}\figlab{d} UPMC-Food101
+\begin{minipage}[t]{0.49\columnwidth}\centering
+\includegraphics[width=0.9\linewidth]{figures/figB3d_food101_reliability.png}\figlab{d} UPMC-Food101
 \end{minipage}
-\caption{Reliability diagrams in the clean condition for the two unimodal branches and the best combination (repository figures).}
+\caption{Reliability diagrams in the clean condition for the two unimodal branches and the best combination.}
 \label{fig:reliability}
 \end{figure}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figA2a_mmimdb_stability.png}
-\figlab{a} MM-IMDb
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA2c_mosi_stability.png}\figlab{a} CMU-MOSI
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figA2b_mosei_stability.png}
-\figlab{b} CMU-MOSEI
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA2b_mosei_stability.png}\figlab{b} CMU-MOSEI
+\end{minipage}\hfill
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA2a_mmimdb_stability.png}\figlab{c} MM-IMDb
+\end{minipage}\hfill
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA2d_food101_stability.png}\figlab{d} UPMC-Food101
 \end{minipage}
-\caption{Stability of the diagnostics (repository figures): noise-to-signal ratio as a function of the fraction of the validation set that is used. Lower is more stable.}
+\caption{Stability of the diagnostics: SD over resamples of the validation set divided by the SD across episodes, as a function of the fraction of the validation set that is used. Lower is more stable.}
 \label{fig:stability}
-\end{figure}
+\end{figure*}
 
 \begin{figure}[pos=!tp]
 \centering
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figB5a_mosi_redundancy.png}
-\figlab{a} CMU-MOSI
+\begin{minipage}[t]{0.49\columnwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB5a_mosi_redundancy.png}\figlab{a} CMU-MOSI
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figB5b_mosei_redundancy.png}
-\figlab{b} CMU-MOSEI
+\begin{minipage}[t]{0.49\columnwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB5b_mosei_redundancy.png}\figlab{b} CMU-MOSEI
 \end{minipage}
-\caption{Redundancy of the diagnostics (repository figures): Spearman correlations over the 80 episodes with a hierarchical clustering.}
+\caption{Redundancy of the diagnostics: Spearman correlations over the 80 episodes with hierarchical clustering.}
 \label{fig:redundancy}
 \end{figure}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figA4a_mmimdb_feature_importance.png}
-\figlab{a} MM-IMDb
+\begin{minipage}[t]{0.235\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA4c_mosi_feature_importance.png}\figlab{a} CMU-MOSI
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figA4b_mosei_feature_importance.png}
-\figlab{b} CMU-MOSEI
+\begin{minipage}[t]{0.235\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA4b_mosei_feature_importance.png}\figlab{b} CMU-MOSEI
+\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA4a_mmimdb_feature_importance.png}\figlab{c} MM-IMDb
+\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA4d_food101_feature_importance.png}\figlab{d} UPMC-Food101
 \end{minipage}
-\caption{Feature importance of the random forest fitted on S5 within a dataset (repository figures).}
+\caption{Feature importance of the random forest fitted on S5 within a dataset.}
 \label{fig:importance}
-\end{figure}
-
+\end{figure*}
 
 \section{Ablations}
 \label{app:abl}
 \appreset
-Table~\ref{tab:encoders} lists the encoder candidates with their validation scores, Fig.~\ref{fig:encabl} the encoder and pooling ablation of the emotion datasets, and Fig.~\ref{fig:encprobe} the probe scores of the image--text encoders against their extraction time. DINOv2 ranked third among the image encoders on the Food101 validation probe and was therefore not selected. Table~\ref{tab:within} gives the within-dataset forecasts under LOSO validation. The LOSO errors are larger than the LOCO errors for the emotion datasets, where a held-out seed is also a new split, and the differences among S0--S5 are small compared with the distance to the mean-gain baseline on CREMA-D, MM-IMDb and Food101.
+Table~\ref{tab:encoders} lists the encoder candidates with their validation scores, Fig.~\ref{fig:encabl} the encoder and pooling ablation of the emotion datasets, and Fig.~\ref{fig:encprobe} the probe scores of the image--text encoders against their extraction time. Table~\ref{tab:upgrade} repeats the image--text comparison with an earlier encoder pair. Table~\ref{tab:within} gives the within-dataset forecasts when whole seeds are held out. Their errors are larger than under LOCO on the emotion datasets, where a held-out seed is also a new split, and the differences among S0--S5 are small compared with the distance to the mean-gain baseline on CREMA-D, MM-IMDb and UPMC-Food101.
 
 \input{tables/tabA_encoders.tex}
 \input{tables/tabA_within.tex}
+\input{tables/tabA_upgrade.tex}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figA3a_cremad_audio_ablation.png}
-\figlab{a} CREMA-D, audio branch
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA3a_cremad_audio_ablation.png}\figlab{a} CREMA-D, audio
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\columnwidth}
-\centering
-\includegraphics[width=\linewidth]{figures/figA3b_ravdess_video_ablation.png}
-\figlab{b} RAVDESS, video branch
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA3c_cremad_video_ablation.png}\figlab{b} CREMA-D, video
+\end{minipage}\hfill
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA3d_ravdess_audio_ablation.png}\figlab{c} RAVDESS, audio
+\end{minipage}\hfill
+\begin{minipage}[t]{0.245\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figA3b_ravdess_video_ablation.png}\figlab{d} RAVDESS, video
 \end{minipage}
-\caption{Encoder and pooling ablation for the emotion datasets (repository figures): validation and test Macro-F1 of the unimodal probe for each encoder--pooling variant.}
+\caption{Encoder and pooling ablation for the emotion datasets: validation and test Macro-F1 of the unimodal probe for each encoder--pooling variant (mean and SD over three seeds for CREMA-D and five for RAVDESS). The variant with the best validation score was selected.}
 \label{fig:encabl}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[pos=!tp]
+\begin{figure*}[pos=!tp]
 \centering
-\includegraphics[width=\columnwidth]{figures/figB4a_mmimdb_encoder_probe.png}\figlab{a} MM-IMDb\\[3pt]
-\includegraphics[width=\columnwidth]{figures/figB4b_food101_encoder_probe.png}\figlab{b} UPMC-Food101
-\caption{Probe score of each frozen encoder on the validation split and its trade-off against extraction time (repository figures).}
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB4a_mmimdb_encoder_probe.png}\figlab{a} MM-IMDb
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/figB4b_food101_encoder_probe.png}\figlab{b} UPMC-Food101
+\end{minipage}
+\caption{Probe score of each frozen encoder on the validation split and its trade-off against extraction time.}
 \label{fig:encprobe}
-\end{figure}
+\end{figure*}
 
 \section{Test cases and external transfer}
 \label{app:tests}
 \appreset
-The sentiment notebooks contain two test cases on the standard splits. In the first, all models are retrained on the standard training split; its results are the ``standard split'' rows of Table~\ref{tab:sensitivity}. In the second, the gain predictors fitted on the main-protocol episodes are applied to the diagnostics of the standard-split runs (Table~\ref{tab:testcases}). On MOSI the S0 rule chose logit averaging and lost 3.5 points, while the S1, S2 and S5 rules stayed unimodal, as did the best constant. On MOSEI every predicted-gain rule stayed unimodal at a regret of 0.55 points, although concat-MLP would have been slightly better. Fig.~\ref{fig:transfer} shows the external transfer checks of the image--text notebooks. The accuracy of a zero-shot CLIP classifier on the ETH Food-101 photos was 0.934, above all transferred models, and the near-duplicate check removed 2 of the 4{,}120 ETH photos (cosine similarity of at least 0.95 to a UPMC photo) before evaluation.
+The sentiment notebooks contain two test cases on the standard splits. In the first, all models are retrained on the standard training split (Table~\ref{tab:sensitivity}). In the second, gain predictors fitted on the episodes of the main protocol are applied without refitting to the diagnostics of the standard-split runs (Table~\ref{tab:testcases}). On CMU-MOSI the S0 rule chose logit averaging and lost 3.5 points, while the S1, S2 and S5 rules stayed unimodal, as did the best constant. On CMU-MOSEI every forecast rule stayed unimodal at a regret of 0.55 points, although concat-MLP would have been slightly better.
+
+Fig.~\ref{fig:transfer} shows the transfer of trained image--text heads. A zero-shot CLIP classifier reached 0.934 on the ETH Food-101 photos, above all transferred heads. Two of the 4{,}120 ETH photos were removed before evaluation because their cosine similarity to a UPMC photo was at least 0.95.
 
 \input{tables/tabA_testcases.tex}
 
@@ -708,14 +894,9 @@ The sentiment notebooks contain two test cases on the standard splits. In the fi
 \begin{minipage}[t]{0.6\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/figB8b_food101_transfer_eth.png}\figlab{b} UPMC-Food101 $\rightarrow$ ETH Food-101
 \end{minipage}
-\caption{External transfer without retraining (repository figures). (a) Macro-F1 on the genres shared with TMDB, in-domain and transferred. (b) Accuracy on ETH Food-101 photos and the near-duplicate check against UPMC-Food101.}
+\caption{External transfer without retraining. (a) Macro-F1 on the genres shared with TMDB, in-domain and transferred. (b) Accuracy on ETH Food-101 photos and the near-duplicate check against UPMC-Food101.}
 \label{fig:transfer}
 \end{figure*}
-
-
-%\bio{}
-%Author biography.
-%\endbio
 
 \clearpage\addtocounter{page}{-1}% so that the class writes the correct last page number
 \end{document}

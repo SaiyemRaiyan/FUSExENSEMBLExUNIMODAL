@@ -1,23 +1,26 @@
 % Leakage and validity audit, written from the notebooks and the analysis scripts.
 \begin{table}[pos=!tp]
-\caption{Leakage and validity audit. \cmark: closed by design; \pmark: open, handled in the analysis.}
+\caption{Leakage and validity audit. \cmark: closed by design; \pmark: open, with the way it is handled.}
 \label{tab:leakage}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.1}
-\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.03\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.6\columnwidth}@{}}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.03\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.62\columnwidth}@{}}
 \toprule
- & Risk & Safeguard or how it is handled\\
+ & Risk & Safeguard or handling\\
 \midrule
-\cmark & Test labels in the predictor inputs & Diagnostics use validation predictions only; the target $\Dgain_m$ uses the test split. Taking the test-best branch as reference only makes $\Dgain_m$ conservative.\\
-\cmark & Preprocessing fitted on test data & Encoder choice, PCA, standardisation, the weight $w$, the stacking parameters and the MM-IMDb thresholds use training or validation data of the same dataset.\\
-\cmark & Held-out dataset seen in LODO & In every fold the regressors and the constant baseline see no episode of the held-out dataset.\\
-\cmark & Duplicates across splits & Exact duplicates removed; 1{,}054 UPMC-Food101 train/dev copies of test pairs removed (Section~\ref{sec:prep}).\\
-\cmark & Design changed after results & Designs are hashed (SHA-256) before the run, and re-checked after it on four datasets; the two amendments (MOSI, MOSEI) are logged and their verdicts are confirmatory only for the amended designs.\\
-\pmark & Folds that share data & LOCO folds share seeds and splits, so LOCO is an optimistic bound; image--text LOSO folds share one test set. LOSO and LODO are reported as well.\\
-\pmark & Scale shift between datasets & Multi-label MM-IMDb diagnostics lie on another scale, which a linear model can extrapolate badly; both ridge and a forest are reported.\\
-\pmark & Encoder pretraining overlap & SiEBERT, XLM-T and the FER-tuned ViT carry affect labels from other corpora and are flagged in the lineage table.\\
-\pmark & Dependent episodes in tests & Episode-level Wilcoxon $p$-values are reported but not relied on; cross-dataset tests use the dataset as the unit ($n=6$).\\
+\cmark & Test labels in predictor inputs & Diagnostics use validation predictions only; test labels enter only the target $\Dgain_m$ and the scoring of decisions.\\
+\cmark & Statistics fitted on test data & Standardisation and PCA are fitted on training data; the weight $w$, the stacker and the MM-IMDb thresholds on validation data.\\
+\cmark & Held-out dataset seen in LODO & Regressors and the best constant use no episode of the held-out dataset.\\
+\cmark & Duplicates across splits & Exact duplicates removed, including 1{,}054 UPMC-Food101 pairs that repeat a test pair (Section~\ref{sec:prep}).\\
+\cmark & Design changed after the run & Designs are hashed before data loading and re-hashed after the run on four datasets; the two amendments are logged.\\
+\cmark & Hindsight in the transfer result & The ten-dataset LODO is labelled exploratory; the forecaster and criteria were then frozen and hashed before the four new datasets were scored (Section~\ref{sec:confirm}).\\
+\midrule
+\pmark & Encoder and optimiser choice on re-drawn splits & For the emotion datasets, validation actors of the first seeds occur in test splits of other seeds and folds. This affects all options alike; absolute scores may be slightly optimistic.\\
+\pmark & Folds that share data & LOCO folds share seeds and splits and image--text LOSO folds share one test set. LOCO is read as an optimistic bound.\\
+\pmark & Scale shift between datasets & MM-IMDb diagnostics are averaged over genres and lie on another scale. Ridge and a forest are both reported.\\
+\pmark & Encoder pretraining & SiEBERT, XLM-T and the facial-expression ViT carry affect labels of other corpora; web-scale pretraining may overlap with web-collected test items.\\
+\pmark & Dependent episodes in tests & Episode-level Wilcoxon $p$-values are reported and not relied on; cross-dataset tests use the dataset as unit.\\
 \bottomrule
 \end{tabular*}
 \end{table}

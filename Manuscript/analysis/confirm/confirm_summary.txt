@@ -1,0 +1,198 @@
+
+MAE
+dataset   MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                           
+mean         4.90     3.78     2.40  3.21  3.57
+rf-S0        6.99     4.20     7.94 11.21  7.58
+rf-S1        6.91     4.26     8.02 11.16  7.59
+rf-S2        3.64     2.12     4.01  3.22  3.25
+rf-S3        3.67     2.13     4.11  3.01  3.23
+rf-S4        3.79     2.14     3.84  2.96  3.18
+rf-S5        3.83     2.17     3.89  3.10  3.25
+ridge-S0     7.52     6.39     6.04  8.37  7.08
+ridge-S1     7.95     6.22     6.59  8.41  7.29
+ridge-S2     4.39     2.95     6.25  8.60  5.55
+ridge-S3     4.21     1.97     7.31 10.26  5.94
+ridge-S4     4.10     2.09     5.93  9.39  5.38
+ridge-S5     4.02     1.79     5.08  9.21  5.03
+
+REGRET
+dataset                 MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                                         
+always concat_mlp          5.13     1.48     2.07  1.46  2.53
+always cross_attn          3.94     2.09     2.85  2.86  2.94
+always logit_avg           5.46     1.18     0.83  0.36  1.96
+always stacking            3.23     3.48     2.71  3.62  3.26
+always uni                 3.91     1.69     3.41  1.66  2.67
+always weighted_logits     3.66     1.36     0.83  0.53  1.59
+mean                       3.66     1.36     0.83  0.53  1.59
+rf-S0                      3.99     1.61     2.85  2.77  2.80
+rf-S1                      4.07     1.67     2.85  2.84  2.85
+rf-S2                      3.93     1.45     2.12  0.70  2.05
+rf-S3                      3.88     1.40     2.04  0.71  2.01
+rf-S4                      3.90     1.47     2.04  0.78  2.05
+rf-S5                      3.96     1.46     1.97  0.78  2.04
+ridge-S0                   2.98     1.36     2.85  2.86  2.51
+ridge-S1                   3.10     1.36     2.85  2.86  2.54
+ridge-S2                   3.72     1.84     2.12  2.17  2.46
+ridge-S3                   4.13     1.55     2.85  2.86  2.85
+ridge-S4                   4.12     1.13     2.85  2.86  2.74
+ridge-S5                   4.04     1.18     2.85  2.86  2.73
+
+NET
+dataset                 MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                                         
+always concat_mlp          5.57     1.94     2.53  2.00  3.01
+always cross_attn          4.38     2.55     3.30  3.40  3.41
+always logit_avg           5.39     1.15     0.79  0.39  1.93
+always stacking            3.16     3.44     2.67  3.66  3.23
+always uni                 3.34     1.15     2.87  1.19  2.14
+always weighted_logits     3.59     1.32     0.79  0.57  1.57
+mean                       3.59     1.32     0.79  0.57  1.57
+rf-S0                      4.08     1.66     3.30  3.30  3.09
+rf-S1                      4.18     1.74     3.30  3.37  3.15
+rf-S2                      3.62     1.38     2.26  0.87  2.03
+rf-S3                      3.61     1.26     2.21  0.89  1.99
+rf-S4                      3.62     1.44     2.22  0.96  2.06
+rf-S5                      3.70     1.42     2.15  0.96  2.06
+ridge-S0                   3.27     1.44     3.30  3.40  2.85
+ridge-S1                   3.31     1.39     3.30  3.40  2.85
+ridge-S2                   3.63     1.79     2.27  2.53  2.55
+ridge-S3                   3.86     1.38     3.30  3.40  2.98
+ridge-S4                   3.88     1.01     3.30  3.40  2.90
+ridge-S5                   3.73     1.01     3.30  3.40  2.86
+
+SIGN
+dataset   MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                           
+mean        27.50    15.25    52.81 21.00 29.14
+rf-S0       44.10    36.15    52.81 21.00 38.52
+rf-S1       44.40    33.20    52.81 21.00 37.85
+rf-S2       67.00    64.80    63.50 58.05 63.34
+rf-S3       66.30    64.90    66.00 58.30 63.88
+rf-S4       66.45    63.70    65.31 57.25 63.18
+rf-S5       65.95    62.55    65.31 56.50 62.58
+ridge-S0    27.50    15.25    52.81 21.00 29.14
+ridge-S1    27.50    15.25    52.81 21.00 29.14
+ridge-S2    42.75    35.50    53.12 21.50 38.22
+ridge-S3    59.00    71.00    52.81 27.75 52.64
+ridge-S4    56.75    62.50    59.69 27.75 51.67
+ridge-S5    64.25    77.25    62.81 23.50 56.95
+
+RHO
+dataset   MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                           
+rf-S0        0.08    -0.05     0.45  0.44  0.23
+rf-S1        0.07    -0.07     0.39  0.44  0.21
+rf-S2        0.06    -0.01     0.45  0.42  0.23
+rf-S3        0.04     0.03     0.46  0.42  0.24
+rf-S4       -0.06     0.02     0.50  0.43  0.22
+rf-S5       -0.05     0.01     0.49  0.41  0.22
+ridge-S0     0.13     0.08     0.31  0.32  0.21
+ridge-S1     0.13     0.08     0.11  0.44  0.19
+ridge-S2     0.18     0.14     0.45  0.40  0.29
+ridge-S3     0.04     0.37     0.58  0.53  0.38
+ridge-S4     0.07     0.25     0.55  0.55  0.36
+ridge-S5     0.09     0.25     0.50  0.39  0.31
+
+BIAS
+dataset   MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                           
+mean         4.31     3.72     1.24  3.15  3.10
+rf-S0        6.25     3.98     7.91 11.21  7.34
+rf-S1        6.12     4.00     7.99 11.16  7.32
+rf-S2        0.77     1.40     2.59  2.47  1.81
+rf-S3        0.86     1.36     2.53  2.07  1.71
+rf-S4        0.87     1.61     2.31  2.17  1.74
+rf-S5        0.92     1.64     2.39  1.97  1.73
+ridge-S0     7.45     6.39     6.04  8.37  7.06
+ridge-S1     7.90     6.22     6.59  8.41  7.28
+ridge-S2     3.47     2.77     6.22  8.60  5.26
+ridge-S3     1.25     1.15     7.25 10.18  4.96
+ridge-S4     1.50     1.51     5.58  9.32  4.48
+ridge-S5     0.15     0.74     4.50  9.20  3.65
+
+PRED
+dataset   MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                           
+mean         2.63     2.63     2.63  2.63  2.63
+rf-S0        4.57     2.89     9.30 10.69  6.87
+rf-S1        4.44     2.91     9.39 10.65  6.84
+rf-S2       -0.91     0.31     3.98  1.95  1.34
+rf-S3       -0.82     0.27     3.93  1.55  1.23
+rf-S4       -0.81     0.52     3.71  1.65  1.27
+rf-S5       -0.76     0.55     3.78  1.45  1.26
+ridge-S0     5.77     5.30     7.43  7.85  6.59
+ridge-S1     6.22     5.13     7.98  7.89  6.81
+ridge-S2     1.79     1.68     7.62  8.08  4.79
+ridge-S3    -0.43     0.06     8.65  9.67  4.48
+ridge-S4    -0.18     0.42     6.97  8.80  4.00
+ridge-S5    -1.53    -0.35     5.90  8.68  3.18
+
+OBS
+dataset   MUStARD  SEMAINE  IEMOCAP  MELD  mean
+rule                                           
+mean        -1.68    -1.09     1.39 -0.52 -0.47
+rf-S0       -1.68    -1.09     1.39 -0.52 -0.47
+rf-S1       -1.68    -1.09     1.39 -0.52 -0.47
+rf-S2       -1.68    -1.09     1.39 -0.52 -0.47
+rf-S3       -1.68    -1.09     1.39 -0.52 -0.47
+rf-S4       -1.68    -1.09     1.39 -0.52 -0.47
+rf-S5       -1.68    -1.09     1.39 -0.52 -0.47
+ridge-S0    -1.68    -1.09     1.39 -0.52 -0.47
+ridge-S1    -1.68    -1.09     1.39 -0.52 -0.47
+ridge-S2    -1.68    -1.09     1.39 -0.52 -0.47
+ridge-S3    -1.68    -1.09     1.39 -0.52 -0.47
+ridge-S4    -1.68    -1.09     1.39 -0.52 -0.47
+ridge-S5    -1.68    -1.09     1.39 -0.52 -0.47
+
+RF MAE SD over seeds: {'rf-S0': 0.018, 'rf-S1': 0.012, 'rf-S2': 0.032, 'rf-S3': 0.022, 'rf-S4': 0.034, 'rf-S5': 0.016}
+
+C1 RF-S3 3.232 vs RF-S0 7.585; better on 4/4 -> met; exact p 0.125
+C2 RF-S3 3.232 vs mean gain 3.570; better on 3/4 -> met
+C3 weighted logits 1.595 vs RF-S3 rule 2.008; lower or equal on 4/4 -> met
+C4 best ensemble minus best fusion network, clean: {'MUStARD': 2.53, 'SEMAINE': 1.06, 'IEMOCAP': 2.41, 'MELD': 2.12} -> met
+
+CLEAN
+dataset                       MUStARD  SEMAINE  IEMOCAP    MELD
+test_f1_audio           mean     0.60     0.62     0.44    0.33
+                        std      0.06     0.02     0.01    0.01
+test_f1_video           mean     0.64     0.61     0.34    0.21
+                        std      0.04     0.01     0.00    0.01
+test_f1_logit_avg       mean     0.65     0.62     0.49    0.34
+                        std      0.07     0.01     0.01    0.01
+test_f1_weighted_logits mean     0.65     0.62     0.47    0.32
+                        std      0.07     0.02     0.02    0.01
+test_f1_concat_mlp      mean     0.63     0.61     0.46    0.32
+                        std      0.05     0.01     0.01    0.00
+test_f1_cross_attn      mean     0.63     0.61     0.45    0.30
+                        std      0.05     0.01     0.01    0.01
+test_f1_stacking        mean     0.66     0.58     0.45    0.30
+                        std      0.03     0.02     0.01    0.01
+delta_logit_avg         mean     0.00     0.00     0.04    0.01
+                        std      0.05     0.01     0.01    0.00
+delta_weighted_logits   mean     0.00    -0.00     0.03   -0.01
+                        std      0.04     0.01     0.02    0.00
+delta_stacking          mean     0.01    -0.04     0.01   -0.03
+                        std      0.02     0.02     0.02    0.02
+delta_concat_mlp        mean    -0.02    -0.01     0.02   -0.02
+                        std      0.04     0.01     0.02    0.01
+delta_cross_attn        mean    -0.02    -0.02     0.01   -0.03
+                        std      0.02     0.02     0.01    0.02
+acc_gap                 mean     0.08     0.04     0.02    0.10
+                        std      0.04     0.03     0.02    0.03
+pid_syn                 mean     0.02     0.01     0.12    0.08
+                        std      0.01     0.01     0.02    0.00
+err_q                   mean     0.17     0.40     0.05    0.19
+                        std      0.19     0.12     0.07    0.03
+oracle_headroom         mean     0.17     0.16     0.23    0.17
+                        std      0.05     0.02     0.02    0.01
+n_train                 mean   414.00  3476.20  4357.50 8884.80
+                        std      0.00    79.05   104.47   81.81
+n_val                   mean   138.00   909.80  1452.50 2213.20
+                        std      0.00    79.05   104.47   81.81
+n_test                  mean   138.00  1430.00  1623.00 2610.00
+                        std      0.00     0.00     0.00    0.00
+
+weighted logits vs selected branch: mean 0.99, min -7.52, loss>1pt 9.9%
+{'IEMOCAP': 64, 'MELD': 80, 'MUStARD': 80, 'SEMAINE': 80}

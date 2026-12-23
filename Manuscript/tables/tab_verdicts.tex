@@ -1,0 +1,25 @@
+% Source: hypothesis_verdicts*.csv of the six datasets; H0 for CREMA-D and RAVDESS from rope_*.csv.
+\begin{table*}[pos=!tp]
+\caption{Verdicts on the pre-specified hypotheses (criteria in Table~\ref{tab:criteria}). \cmark\ supported, \xmark\ not supported. H0: beneficial/equivalent methods out of all methods in the clean condition. H1--H3, H6: relative MAE reduction with Spearman $\rho$ or the episode-level Wilcoxon $p$ (dependent observations, Section~\ref{sec:stats}). H4: top-1 accuracy of the best forecast selector against the best constant. H5, H7a: regret in points against the best baseline of the notebook. H7b: score with bootstrap interval. The losses of H6 on CMU-MOSI and MM-IMDb come from ridge extrapolation (Appendix~\ref{app:lodo}). --: not part of that design.}
+\label{tab:verdicts}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+Hypothesis & CREMA-D & RAVDESS & CMU-MOSI & CMU-MOSEI & MM-IMDb & UPMC-Food101\\
+\midrule
+H0 gain beyond the ROPE & \cmark\ 7/0 of 8 & \cmark\ 5/0 of 8 & \xmark\ 0/1 of 6 & \xmark\ 0/5 of 6 & \cmark\ 6/0 of 6 & \cmark\ 6/0 of 6\\
+\midrule
+H1 S0 beats mean gain & \cmark\ $+61.2\%$, $\rho=0.91$ & \cmark\ $+25.1\%$, $\rho=0.58$ & \xmark\ $+7.8\%$, $\rho=0.09$ & \cmark\ $+9.4\%$, $\rho=0.47$ & \cmark\ $+72.7\%$, $\rho=0.96$ & \cmark\ $+75.4\%$, $\rho=0.95$\\
+H2 S3 beats S0 & \cmark\ $+7.1\%$, $p=0.020$ & \cmark\ $+12.6\%$, $p<0.001$ & \xmark\ $+4.3\%$, $p=0.550$ & \cmark\ $+24.9\%$, $p<0.001$ & \cmark\ $+8.8\%$, $p<0.001$ & \xmark\ $-22.0\%$, $p<0.001$\\
+H3 S4 beats S3 & \xmark\ $-0.9\%$, $p=0.693$ & \cmark\ $+6.3\%$, $p=0.005$ & \cmark\ $+6.0\%$, $p=0.019$ & \xmark\ $+4.8\%$, $p=0.049$ & \xmark\ $-8.0\%$, $p<0.001$ & \xmark\ $-12.5\%$, $p<0.001$\\
+H4 method selection & \cmark\ 0.463 vs 0.263 & \cmark\ 0.438 vs 0.325 & \xmark\ 0.287 vs 0.287 & \cmark\ 0.550 vs 0.300 & \xmark\ 0.812 vs 0.812 & \cmark\ 0.938 vs 0.719\\
+H5 decision regret & \cmark\ 0.53 vs 1.79 & \cmark\ 1.60 vs 3.75 & \xmark\ 1.16 vs 1.22 & \cmark\ 0.46 vs 0.90 & \cmark\ 0.03 vs 1.03 & \cmark\ 0.08 vs 0.93\\
+\midrule
+H6 S3 beats S0, LODO & not run & not run & \xmark\ $-2248\%$, $p<0.001$ & \xmark\ $+4.9\%$, $p=0.628$ & \xmark\ $-107.7\%$, $p<0.001$ & \xmark\ $-6.7\%$, $p=0.882$\\
+H7a decision, LODO & not run & not run & \xmark\ 1.76 vs 1.85 & \xmark\ 1.69 vs 0.87 & -- & --\\
+H7b benchmark & -- & -- & -- & -- & \cmark\ 0.678 [0.669, 0.685] & \cmark\ 0.963 [0.961, 0.966]\\
+H8 fine-tuning & -- & -- & -- & -- & \xmark\ $+1.3$ points & not run\\
+\bottomrule
+\end{tabular*}
+\end{table*}

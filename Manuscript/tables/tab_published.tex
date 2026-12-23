@@ -1,26 +1,41 @@
-% Indicative comparison with published results. Our values: CREMA-D/RAVDESS literature_comparison_*.csv (5-fold actor-independent CV),
-% MM-IMDB/tables/sota_comparison.csv and reports/run_summary.txt (H7 final system and CI), UPMC-Food101/tables/sota_comparison.csv,
-% zero_shot_clip.csv and reports/run_summary.txt. Published values are those reported in the cited papers.
-\begin{table}[pos=!tp]
-\caption{Indicative comparison with published results. Protocols, splits and encoders differ, so the comparison is not matched; it shows that the frozen-encoder heads studied here are competitive. $^\dagger$Pre-registered final system (H7), with its 95\% confidence interval.}
+% This study: CREMA-D/RAVDESS literature_comparison_*.csv (5-fold CV), CMU-MOSEI/tables/sota_comparison_CMU-MOSEI.csv and test1_summary.csv,
+% MM-IMDB and UPMC-Food101 sota_comparison.csv, zero_shot_clip.csv, encoder_upgrade_v1_vs_v2.csv and run_summary.txt. Published values as reported in the cited papers or recorded in the hashed design files.
+\begin{table*}[pos=!tp]
+\caption{Scores of this study next to published results. Splits, encoders and training regimes differ between studies, so the table gives context and is no ranking. AI: actor-independent. $^\dagger$Final system of the pre-specified benchmark check H7b with its bootstrap 95\% confidence interval. $^\ddagger$Recorded as a frozen-feature reference in the design file, although the source describes end-to-end training.}
 \label{tab:published}
 \scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.08\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.17\columnwidth}@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\tblwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{0.4\textwidth}r>{\raggedright\arraybackslash}p{0.38\textwidth}r@{}}
 \toprule
-Published system (setting) & Value & This study (frozen encoders) & Value\\
+Published system (setting) & Score & This study (frozen encoders) & Score\\
 \midrule
 \multicolumn{4}{@{}l}{\textit{CREMA-D, accuracy (\%)}}\\
-AE/Embracement + LSTM \cite{salas2025multimodal} & 80.27 & Weighted logits, actor-independent 5-fold CV & 85.2\\
+Frozen concatenation, emotion2vec+ audio; encoder exposed to CREMA-D (AI 5-fold) \cite{hurt2026} & 91.90 & Weighted logits (AI 5-fold) & 85.23\\
+Frozen concatenation, clean emotion2vec audio (AI 5-fold) \cite{hurt2026} & 78.70 & Best unimodal, audio (AI 5-fold) & 77.87\\
+HiCMAE, fine-tuned audio--visual MAE \cite{sun2024hicmae} & 84.90 & & \\
+Classification-ability boosting, from scratch \cite{jiang2025ability} & 85.15 & & \\
+Cross-modal attention and metric learning \cite{mocanu2023} & 84.57 & & \\
+Embracement and LSTM \cite{salas2025multimodal} & 80.27 & & \\
+\midrule
 \multicolumn{4}{@{}l}{\textit{RAVDESS, accuracy (\%)}}\\
-AE/Embracement + LSTM \cite{salas2025multimodal} & 88.11 & Logit averaging, actor-independent 5-fold CV & 87.8\\
+Cross-modal attention and metric learning \cite{mocanu2023} & 89.25 & Logit averaging (AI 5-fold) & 87.75\\
+Embracement and LSTM \cite{salas2025multimodal} & 88.11 & Best unimodal, audio (AI 5-fold) & 78.57\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{CMU-MOSEI, Acc-2 negative/positive (\%)}}\\
+EBMC, fine-tuned BERT \cite{he2026ebmc} & 88.1 & Ridge regression, speech and video (standard split) & 86.7\\
+DPDF-LQ, fine-tuned BERT-large \cite{zhou2025dpdf} & 86.7 & Concat-MLP (standard split, five seeds) & 86.5\\
+EMOE, fine-tuned BERT \cite{fang2025emoe} & 85.5 & Best unimodal, speech (standard split, five seeds) & 86.1\\
+\midrule
 \multicolumn{4}{@{}l}{\textit{MM-IMDb, Macro-F1 (official split)}}\\
-GMU, frozen VGG-16 + word2vec \cite{arevalo2017gmu} & 0.541 & GMU head, 5 seeds & 0.665$\pm$0.004\\
-MMBT, fine-tuned \cite{kiela2019mmbt} & 0.616 & GMU, 5-seed ensemble$^\dagger$ & 0.678\newline[0.669, 0.685]\\
-\multicolumn{4}{@{}l}{\textit{UPMC-Food101, accuracy}}\\
-TMC, frozen features \cite{han2021trusted} & 0.913 & GMU head, 2 seeds & 0.961$\pm$0.001\\
-MMBT, fine-tuned \cite{kiela2019mmbt} & 0.921 & Combined final system$^\dagger$ & 0.963\newline[0.961, 0.966]\\
-UniS-MMC, fine-tuned \cite{zou2023unismmc} & 0.947 & CLIP zero-shot, no training & 0.906\\
+MMBT, fine-tuned \cite{kiela2019mmbt} & 0.616 & GMU, five-seed ensemble$^\dagger$ & 0.678 [0.669, 0.685]\\
+InfMasking, CLIP linear probe \cite{wen2025infmasking} & 0.559 & GMU head, mean of five seeds & 0.665\\
+GMU, VGG-16 and word2vec \cite{arevalo2017gmu} & 0.541 & Stacking with RoBERTa-base and ViT-B/16 & 0.593\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{UPMC-Food101, accuracy (\%)}}\\
+UniS-MMC, fine-tuned \cite{zou2023unismmc} & 94.7 & Final system, ensemble and fusion family$^\dagger$ & 96.3 [96.1, 96.6]\\
+MMBT, fine-tuned \cite{kiela2019mmbt} & 92.1 & GMU head, mean of two seeds & 96.1\\
+TMC$^\ddagger$ \cite{han2021trusted} & 91.3 & GMU with RoBERTa-base and ViT-B/16 & 92.0\\
+ & & CLIP zero-shot, no training & 90.6\\
 \bottomrule
 \end{tabular*}
-\end{table}
+\end{table*}

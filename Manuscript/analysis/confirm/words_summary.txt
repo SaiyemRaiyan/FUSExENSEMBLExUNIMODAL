@@ -1,0 +1,21 @@
+{('IEMOCAP', 0.2): 4, ('IEMOCAP', 0.4): 4, ('IEMOCAP', 0.6): 4, ('MUStARD', 0.2): 5, ('MUStARD', 0.4): 5, ('MUStARD', 0.6): 5, ('SEMAINE', 0.2): 5, ('SEMAINE', 0.4): 5, ('SEMAINE', 0.6): 5}
+mean {'MUStARD': np.float64(4.746), 'SEMAINE': np.float64(4.366), 'IEMOCAP': np.float64(2.197)} mean 3.77
+rf-S0 {'MUStARD': np.float64(5.976), 'SEMAINE': np.float64(6.51), 'IEMOCAP': np.float64(6.57)} mean 6.352
+rf-S1 {'MUStARD': np.float64(5.854), 'SEMAINE': np.float64(6.574), 'IEMOCAP': np.float64(6.337)} mean 6.255
+rf-S2 {'MUStARD': np.float64(3.089), 'SEMAINE': np.float64(2.807), 'IEMOCAP': np.float64(4.335)} mean 3.411
+rf-S3 {'MUStARD': np.float64(3.289), 'SEMAINE': np.float64(2.734), 'IEMOCAP': np.float64(4.579)} mean 3.534
+rf-S4 {'MUStARD': np.float64(3.248), 'SEMAINE': np.float64(2.657), 'IEMOCAP': np.float64(4.065)} mean 3.323
+rf-S5 {'MUStARD': np.float64(3.196), 'SEMAINE': np.float64(2.676), 'IEMOCAP': np.float64(4.094)} mean 3.322
+C5 RF-S3 3.534 vs RF-S0 6.352; better on 3/3 -> met
+                       wl  pid_syn  acc_gap
+dataset word_loss                          
+IEMOCAP 0.2        10.054    0.099    0.039
+        0.4         6.062    0.073    0.105
+        0.6         3.845    0.059    0.145
+MUStARD 0.2         1.004    0.017    0.110
+        0.4         0.525    0.029    0.088
+        0.6        -0.754    0.017    0.109
+SEMAINE 0.2         1.125    0.011    0.028
+        0.4         1.014    0.011    0.029
+        0.6         0.720    0.012    0.022
+weighted logits: min -3.94 loss>1pt % 7.1
